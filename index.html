@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tunebox · Estúdio de voz com IA que roda no seu computador</title>
+    <meta
+      name="description"
+      content="Clone vozes, gere fala, monte podcasts e dite em qualquer app. Tudo no seu computador, de graça e de código aberto. Para Windows e Linux."
+    />
+    <meta name="theme-color" content="#1e3437" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Tunebox · Estúdio de voz com IA no seu computador" />
+    <meta
+      property="og:description"
+      content="Clone vozes, gere fala e dite em qualquer app. Nada sai da sua máquina."
+    />
+    <meta property="og:image" content="assets/img/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="assets/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script>
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('tunebox-site-theme'); } catch (e) {}
+        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="site-header" id="topo">
+      <div class="wrap">
+        <a class="brand" href="#topo" aria-label="Tunebox, início">
+          <img class="logo-light" src="assets/img/tunebox-symbol.svg" alt="" width="36" height="36" />
+          <img class="logo-dark" src="assets/img/tunebox-symbol-dark-bg.svg" alt="" width="36" height="36" />
+          Tunebox
+        </a>
+        <nav class="nav" aria-label="Seções">
+          <a href="#recursos">Recursos</a>
+          <a href="#ditado">Ditado</a>
+          <a href="#agentes">Agentes</a>
+          <a href="#modelos">Modelos</a>
+          <a href="#perguntas">Perguntas</a>
+        </nav>
+        <div class="header-actions">
+          <button class="icon-btn theme-toggle" type="button" aria-label="Trocar tema claro ou escuro">
+            <span class="i-moon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M236.37,139.4a12,12,0,0,0-12-3A84.07,84.07,0,0,1,119.6,31.59a12,12,0,0,0-15-15A108.86,108.86,0,0,0,49.69,55.07,108,108,0,0,0,136,228a107.09,107.09,0,0,0,64.93-21.69,108.86,108.86,0,0,0,38.44-54.94A12,12,0,0,0,236.37,139.4Zm-49.88,47.74A84,84,0,0,1,68.86,69.51,84.93,84.93,0,0,1,92.27,48.29Q92,52.13,92,56A108.12,108.12,0,0,0,200,164q3.87,0,7.71-.27A84.79,84.79,0,0,1,186.49,187.14Z"></path></svg></span><span class="i-sun"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M116,36V20a12,12,0,0,1,24,0V36a12,12,0,0,1-24,0Zm80,92a68,68,0,1,1-68-68A68.07,68.07,0,0,1,196,128Zm-24,0a44,44,0,1,0-44,44A44.05,44.05,0,0,0,172,128ZM51.51,68.49a12,12,0,1,0,17-17l-12-12a12,12,0,0,0-17,17Zm0,119-12,12a12,12,0,0,0,17,17l12-12a12,12,0,1,0-17-17ZM196,72a12,12,0,0,0,8.49-3.51l12-12a12,12,0,0,0-17-17l-12,12A12,12,0,0,0,196,72Zm8.49,115.51a12,12,0,0,0-17,17l12,12a12,12,0,0,0,17-17ZM48,128a12,12,0,0,0-12-12H20a12,12,0,0,0,0,24H36A12,12,0,0,0,48,128Zm80,80a12,12,0,0,0-12,12v16a12,12,0,0,0,24,0V220A12,12,0,0,0,128,208Zm108-92H220a12,12,0,0,0,0,24h16a12,12,0,0,0,0-24Z"></path></svg></span>
+          </button>
+          <a class="icon-btn" href="https://github.com/trapporomeu/tunebox" aria-label="Tunebox no GitHub"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,104v8a56.06,56.06,0,0,1-48.44,55.47A39.8,39.8,0,0,1,176,192v40a8,8,0,0,1-8,8H104a8,8,0,0,1-8-8V216H72a40,40,0,0,1-40-40A24,24,0,0,0,8,152a8,8,0,0,1,0-16,40,40,0,0,1,40,40,24,24,0,0,0,24,24H96v-8a39.8,39.8,0,0,1,8.44-24.53A56.06,56.06,0,0,1,56,112v-8a58.14,58.14,0,0,1,7.69-28.32A59.78,59.78,0,0,1,69.07,28,8,8,0,0,1,76,24a59.75,59.75,0,0,1,48,24h24a59.75,59.75,0,0,1,48-24,8,8,0,0,1,6.93,4,59.74,59.74,0,0,1,5.37,47.68A58,58,0,0,1,216,104Z"></path></svg></a>
+          <a class="btn btn-primary btn-sm" href="#baixar" aria-label="Baixar o Tunebox"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,0,0,1,24,0v52H204V144a12,12,0,0,1,24,0Zm-108.49,8.49a12,12,0,0,0,17,0l40-40a12,12,0,0,0-17-17L140,115V32a12,12,0,0,0-24,0v83L96.49,95.51a12,12,0,0,0-17,17Z"></path></svg><span class="btn-label">Baixar</span></a>
+        </div>
+      </div>
+    </header>
+
+    <main id="conteudo">
+      <!-- Hero -->
+      <section class="hero">
+        <svg class="hero-wave" viewBox="0 0 1700 220" fill="none" aria-hidden="true">
+          <path d="M0 110 C60 10 110 10 170 110 S280 210 340 110 S450 10 510 110 S620 210 680 110 S790 10 850 110 S960 210 1020 110 S1130 10 1190 110 S1300 210 1360 110 S1470 10 1530 110 S1640 210 1700 110" stroke="currentColor" stroke-width="28" stroke-linecap="round" />
+        </svg>
+        <div class="wrap hero-text">
+          <p class="eyebrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M60,96v64a12,12,0,0,1-24,0V96a12,12,0,0,1,24,0ZM88,20A12,12,0,0,0,76,32V224a12,12,0,0,0,24,0V32A12,12,0,0,0,88,20Zm40,32a12,12,0,0,0-12,12V192a12,12,0,0,0,24,0V64A12,12,0,0,0,128,52Zm40,32a12,12,0,0,0-12,12v64a12,12,0,0,0,24,0V96A12,12,0,0,0,168,84Zm40-16a12,12,0,0,0-12,12v96a12,12,0,0,0,24,0V80A12,12,0,0,0,208,68Z"></path></svg> Grátis e de código aberto</p>
+          <h1>Seu estúdio de voz,<br />dentro do <span class="hl">seu computador</span>.</h1>
+          <p class="lead">
+            Clone uma voz com poucos segundos de áudio, transforme texto em fala, monte podcasts com várias vozes e dite em
+            qualquer programa. Sem assinatura e sem mandar nada para a nuvem.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary js-download" href="https://github.com/trapporomeu/tunebox/releases/latest">
+              <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,0,0,1,24,0v52H204V144a12,12,0,0,1,24,0Zm-108.49,8.49a12,12,0,0,0,17,0l40-40a12,12,0,0,0-17-17L140,115V32a12,12,0,0,0-24,0v83L96.49,95.51a12,12,0,0,0-17,17Z"></path></svg><span class="js-download-label">Baixar o Tunebox</span>
+            </a>
+            <a class="btn btn-outline" href="https://github.com/trapporomeu/tunebox"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,104v8a56.06,56.06,0,0,1-48.44,55.47A39.8,39.8,0,0,1,176,192v40a8,8,0,0,1-8,8H104a8,8,0,0,1-8-8V216H72a40,40,0,0,1-40-40A24,24,0,0,0,8,152a8,8,0,0,1,0-16,40,40,0,0,1,40,40,24,24,0,0,0,24,24H96v-8a39.8,39.8,0,0,1,8.44-24.53A56.06,56.06,0,0,1,56,112v-8a58.14,58.14,0,0,1,7.69-28.32A59.78,59.78,0,0,1,69.07,28,8,8,0,0,1,76,24a59.75,59.75,0,0,1,48,24h24a59.75,59.75,0,0,1,48-24,8,8,0,0,1,6.93,4,59.74,59.74,0,0,1,5.37,47.68A58,58,0,0,1,216,104Z"></path></svg>Ver o código</a>
+          </div>
+          <ul class="hero-meta">
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M104,144v51.64a8,8,0,0,1-8,8,8.54,8.54,0,0,1-1.43-.13l-64-11.64A8,8,0,0,1,24,184V144a8,8,0,0,1,8-8H96A8,8,0,0,1,104,144Zm-2.87-89.78a8,8,0,0,0-6.56-1.73l-64,11.64A8,8,0,0,0,24,72v40a8,8,0,0,0,8,8H96a8,8,0,0,0,8-8V60.36A8,8,0,0,0,101.13,54.22ZM208,136H128a8,8,0,0,0-8,8v57.45a8,8,0,0,0,6.57,7.88l80,14.54A7.61,7.61,0,0,0,208,224a8,8,0,0,0,8-8V144A8,8,0,0,0,208,136Zm5.13-102.14a8,8,0,0,0-6.56-1.73l-80,14.55A8,8,0,0,0,120,54.55V112a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V40A8,8,0,0,0,213.13,33.86Z"></path></svg> Windows</li>
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M161.22,209.74a4,4,0,0,1-3.31,6.26H98.1a4,4,0,0,1-3.31-6.26,40,40,0,0,1,66.43,0Zm68.93,3.37a8.29,8.29,0,0,1-6.43,2.89H184.56a4,4,0,0,1-3.76-2.65,56,56,0,0,0-105.59,0A4,4,0,0,1,71.45,216H32.23a8.2,8.2,0,0,1-6.42-2.93A8,8,0,0,1,25.75,203c.06-.07,7.64-9.78,15.12-28.72C47.77,156.8,56,127.64,56,88a72,72,0,0,1,144,0c0,39.64,8.23,68.8,15.13,86.28,7.48,18.94,15.06,28.65,15.13,28.74A8,8,0,0,1,230.15,213.11ZM88,100a12,12,0,1,0,12-12A12,12,0,0,0,88,100Zm79.16,32.42a8,8,0,0,0-10.73-3.58L128,143.06,99.58,128.84a8,8,0,0,0-7.15,14.32l32,16a8,8,0,0,0,7.15,0l32-16A8,8,0,0,0,167.16,132.42ZM168,100a12,12,0,1,0-12,12A12,12,0,0,0,168,100Z"></path></svg> Linux</li>
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,36H48A20,20,0,0,0,28,56v56c0,54.29,26.32,87.22,48.4,105.29,23.71,19.39,47.44,26,48.44,26.29a12.1,12.1,0,0,0,6.32,0c1-.28,24.73-6.9,48.44-26.29,22.08-18.07,48.4-51,48.4-105.29V56A20,20,0,0,0,208,36Zm-4,76c0,35.71-13.09,64.69-38.91,86.15A126.28,126.28,0,0,1,128,219.38a126.14,126.14,0,0,1-37.09-21.23C65.09,176.69,52,147.71,52,112V60H204ZM79.51,144.49a12,12,0,1,1,17-17L112,143l47.51-47.52a12,12,0,0,1,17,17l-56,56a12,12,0,0,1-17,0Z"></path></svg> Funciona sem internet</li>
+            <li class="mono">v0.7.1</li>
+          </ul>
+        </div>
+        <div class="wrap">
+          <figure class="shot" style="margin-bottom: 0">
+            <img class="shot-light" src="assets/img/app-gerar.webp" width="2160" height="1350" alt="Tela Gerar fala do Tunebox, com as vozes Marina e Caio e a lista de falas já geradas" fetchpriority="high" />
+            <img class="shot-dark" src="assets/img/app-gerar-escuro.webp" width="2160" height="1350" alt="Tela Gerar fala do Tunebox no tema escuro" loading="lazy" />
+          </figure>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section class="section tinted" id="recursos">
+        <div class="wrap">
+          <div class="section-head center reveal">
+            <p class="eyebrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M199,125.31l-49.88-18.39L130.69,57a19.92,19.92,0,0,0-37.38,0L74.92,106.92,25,125.31a19.92,19.92,0,0,0,0,37.38l49.88,18.39L93.31,231a19.92,19.92,0,0,0,37.38,0l18.39-49.88L199,162.69a19.92,19.92,0,0,0,0-37.38Zm-63.38,35.16a12,12,0,0,0-7.11,7.11L112,212.28l-16.47-44.7a12,12,0,0,0-7.11-7.11L43.72,144l44.7-16.47a12,12,0,0,0,7.11-7.11L112,75.72l16.47,44.7a12,12,0,0,0,7.11,7.11L180.28,144ZM140,40a12,12,0,0,1,12-12h12V16a12,12,0,0,1,24,0V28h12a12,12,0,0,1,0,24H188V64a12,12,0,0,1-24,0V52H152A12,12,0,0,1,140,40ZM252,88a12,12,0,0,1-12,12h-4v4a12,12,0,0,1-24,0v-4h-4a12,12,0,0,1,0-24h4V72a12,12,0,0,1,24,0v4h4A12,12,0,0,1,252,88Z"></path></svg> O que dá para fazer</p>
+            <h2>Tudo que você faria num estúdio de voz pago</h2>
+            <p class="lead">Só que roda na sua máquina, com a sua placa de vídeo, e as suas vozes ficam com você.</p>
+          </div>
+          <div class="grid grid-3">
+            <article class="card reveal">
+              <div class="tile coral"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M152.5,164.53a72,72,0,1,0-89,0,124.08,124.08,0,0,0-48.69,35.75,12,12,0,0,0,18.38,15.44C46.88,199.42,71,180,108,180s61.12,19.42,74.81,35.72a12,12,0,1,0,18.38-15.44A124,124,0,0,0,152.5,164.53ZM60,108a48,48,0,1,1,48,48A48.05,48.05,0,0,1,60,108Zm192,0a143.09,143.09,0,0,1-11.61,56.73,12,12,0,1,1-22-9.46,120.48,120.48,0,0,0,0-94.54,12,12,0,1,1,22-9.46A143.09,143.09,0,0,1,252,108ZM207,64.76a108.26,108.26,0,0,1,0,86.48,12,12,0,0,1-22-9.62,84.35,84.35,0,0,0,0-67.24,12,12,0,1,1,22-9.62Z"></path></svg></div>
+              <h3>Clonagem de voz</h3>
+              <p>Grave ou envie alguns segundos de áudio e o Tunebox aprende aquela voz. Dá para juntar várias amostras para ficar mais fiel.</p>
+            </article>
+            <article class="card reveal">
+              <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M232,44H160a43.86,43.86,0,0,0-32,13.85A43.86,43.86,0,0,0,96,44H24A12,12,0,0,0,12,56V200a12,12,0,0,0,12,12H96a20,20,0,0,1,20,20,12,12,0,0,0,24,0,20,20,0,0,1,20-20h72a12,12,0,0,0,12-12V56A12,12,0,0,0,232,44ZM96,188H36V68H96a20,20,0,0,1,20,20V192.81A43.79,43.79,0,0,0,96,188Zm124,0H160a43.71,43.71,0,0,0-20,4.83V88a20,20,0,0,1,20-20h60Z"></path></svg></div>
+              <h3>Histórias com várias vozes</h3>
+              <p>Monte diálogos, podcasts e audiolivros numa linha do tempo. Arraste, corte e ouça tudo junto antes de exportar.</p>
+            </article>
+            <article class="card reveal">
+              <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M40,92H70.06a36,36,0,0,0,67.88,0H216a12,12,0,0,0,0-24H137.94a36,36,0,0,0-67.88,0H40a12,12,0,0,0,0,24Zm64-24A12,12,0,1,1,92,80,12,12,0,0,1,104,68Zm112,96H201.94a36,36,0,0,0-67.88,0H40a12,12,0,0,0,0,24h94.06a36,36,0,0,0,67.88,0H216a12,12,0,0,0,0-24Zm-48,24a12,12,0,1,1,12-12A12,12,0,0,1,168,188Z"></path></svg></div>
+              <h3>Efeitos de áudio</h3>
+              <p>Tom, reverberação, eco, chorus, compressor e filtros. Guarde suas combinações favoritas e use como padrão de cada voz.</p>
+            </article>
+            <article class="card reveal">
+              <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M252,128a60,60,0,0,1-102.43,42.43l-.49-.53L89.22,102.31a36,36,0,1,0,0,51.38l3.08-3.48a12,12,0,1,1,18,15.91l-3.35,3.78-.49.53a60,60,0,1,1,0-84.86l.49.53,59.86,67.59a36,36,0,1,0,0-51.38l-3.08,3.48a12,12,0,1,1-18-15.91l3.35-3.78.49-.53A60,60,0,0,1,252,128Z"></path></svg></div>
+              <h3>Textos longos sem limite chato</h3>
+              <p>Cole um capítulo inteiro. O texto é dividido nas frases certas e as partes se juntam com transição suave, até 50 mil caracteres.</p>
+            </article>
+            <article class="card reveal">
+              <div class="tile coral"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,180a52.06,52.06,0,0,0,52-52V64A52,52,0,0,0,76,64v64A52.06,52.06,0,0,0,128,180ZM100,64a28,28,0,0,1,56,0v64a28,28,0,0,1-56,0Zm40,155.22V240a12,12,0,0,1-24,0V219.22A92.14,92.14,0,0,1,36,128a12,12,0,0,1,24,0,68,68,0,0,0,136,0,12,12,0,0,1,24,0A92.14,92.14,0,0,1,140,219.22Z"></path></svg></div>
+              <h3>Ditado em qualquer programa</h3>
+              <p>Segure um atalho, fale e solte. O texto aparece onde o cursor estiver, já limpo de “éé” e repetições.</p>
+            </article>
+            <article class="card reveal">
+              <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M156,88H100a12,12,0,0,0-12,12v56a12,12,0,0,0,12,12h56a12,12,0,0,0,12-12V100A12,12,0,0,0,156,88Zm-12,56H112V112h32Zm88-4H220V116h12a12,12,0,0,0,0-24H220V56a20,20,0,0,0-20-20H164V24a12,12,0,0,0-24,0V36H116V24a12,12,0,0,0-24,0V36H56A20,20,0,0,0,36,56V92H24a12,12,0,0,0,0,24H36v24H24a12,12,0,0,0,0,24H36v36a20,20,0,0,0,20,20H92v12a12,12,0,0,0,24,0V220h24v12a12,12,0,0,0,24,0V220h36a20,20,0,0,0,20-20V164h12a12,12,0,0,0,0-24Zm-36,56H60V60H196Z"></path></svg></div>
+              <h3>Usa a sua placa de vídeo</h3>
+              <p>Acelera com NVIDIA (CUDA) no Windows e no Linux, e com AMD (ROCm) no Linux. Sem placa, funciona no processador.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Voices -->
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M60,96v64a12,12,0,0,1-24,0V96a12,12,0,0,1,24,0ZM88,20A12,12,0,0,0,76,32V224a12,12,0,0,0,24,0V32A12,12,0,0,0,88,20Zm40,32a12,12,0,0,0-12,12V192a12,12,0,0,0,24,0V64A12,12,0,0,0,128,52Zm40,32a12,12,0,0,0-12,12v64a12,12,0,0,0,24,0V96A12,12,0,0,0,168,84Zm40-16a12,12,0,0,0-12,12v96a12,12,0,0,0,24,0V80A12,12,0,0,0,208,68Z"></path></svg> Vozes</p>
+            <h2>Qualquer áudio pode virar uma voz</h2>
+            <p class="lead">Escolha o jeito mais fácil para você. Cada voz guarda idioma, descrição e efeitos padrão, e pode ser exportada para outro computador.</p>
+          </div>
+          <div class="ways">
+            <div class="way reveal"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M96.59,124.91a12,12,0,0,0-13.08,2.6L63,148H44a12,12,0,0,0-12,12v40a12,12,0,0,0,12,12H63l20.48,20.48A12,12,0,0,0,104,224V136A12,12,0,0,0,96.59,124.91ZM80,195l-3.51-3.52A12,12,0,0,0,68,188H56V172H68a12,12,0,0,0,8.49-3.51L80,165Zm80-15a44.55,44.55,0,0,1-21.95,38.36A12,12,0,1,1,126,197.64a20.51,20.51,0,0,0,0-35.28,12,12,0,1,1,12.1-20.72A44.55,44.55,0,0,1,160,180ZM216.49,79.51l-56-56A12,12,0,0,0,152,20H56A20,20,0,0,0,36,40v72a12,12,0,0,0,24,0V44h76V92a12,12,0,0,0,12,12h48V212H180a12,12,0,0,0,0,24h20a20,20,0,0,0,20-20V88A12,12,0,0,0,216.49,79.51ZM160,57l23,23H160Z"></path></svg><strong>Envie um arquivo</strong><span>Um trecho de podcast, entrevista ou mensagem de voz já serve.</span></div>
+            <div class="way reveal"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,180a52.06,52.06,0,0,0,52-52V64A52,52,0,0,0,76,64v64A52.06,52.06,0,0,0,128,180ZM100,64a28,28,0,0,1,56,0v64a28,28,0,0,1-56,0Zm40,155.22V240a12,12,0,0,1-24,0V219.22A92.14,92.14,0,0,1,36,128a12,12,0,0,1,24,0,68,68,0,0,0,136,0,12,12,0,0,1,24,0A92.14,92.14,0,0,1,140,219.22Z"></path></svg><strong>Grave na hora</strong><span>Leia uma frase no microfone, direto no app.</span></div>
+            <div class="way reveal"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M157.27,21.22a12,12,0,0,0-12.64,1.31L75.88,76H32A20,20,0,0,0,12,96v64a20,20,0,0,0,20,20H75.88l68.75,53.47A12,12,0,0,0,164,224V32A12,12,0,0,0,157.27,21.22ZM36,100H68v56H36Zm104,99.46L92,162.13V93.87l48-37.33ZM212,128a44,44,0,0,1-11,29.11,12,12,0,1,1-18-15.88,20,20,0,0,0,0-26.43,12,12,0,0,1,18-15.86A43.94,43.94,0,0,1,212,128Zm40,0a83.87,83.87,0,0,1-21.39,56,12,12,0,0,1-17.89-16,60,60,0,0,0,0-80,12,12,0,1,1,17.88-16A83.87,83.87,0,0,1,252,128Z"></path></svg><strong>Capture o som do PC</strong><span>Grave o áudio que está tocando no computador.</span></div>
+            <div class="way reveal"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M252,152a12,12,0,0,1-12,12H228v12a12,12,0,0,1-24,0V164H192a12,12,0,0,1,0-24h12V128a12,12,0,0,1,24,0v12h12A12,12,0,0,1,252,152ZM56,76H68V88a12,12,0,0,0,24,0V76h12a12,12,0,1,0,0-24H92V40a12,12,0,0,0-24,0V52H56a12,12,0,0,0,0,24ZM184,188h-4v-4a12,12,0,0,0-24,0v4h-4a12,12,0,0,0,0,24h4v4a12,12,0,0,0,24,0v-4h4a12,12,0,0,0,0-24ZM222.14,82.83,82.82,222.14a20,20,0,0,1-28.28,0L33.85,201.46a20,20,0,0,1,0-28.29L173.17,33.86a20,20,0,0,1,28.28,0l20.69,20.68A20,20,0,0,1,222.14,82.83ZM159,112,144,97,53.65,187.31l15,15Zm43.31-43.31-15-15L161,80l15,15Z"></path></svg><strong>Descreva em palavras</strong><span>“Voz grave, calma, de locutor de rádio.” O modelo cria a voz.</span></div>
+          </div>
+          <div class="split reverse" style="margin-top: 72px">
+            <div class="reveal">
+              <h3 style="font-size: 30px; letter-spacing: -0.02em">Mais de 50 vozes prontas para começar</h3>
+              <p class="lead" style="font-size: 18px">Não quer clonar ninguém? Use as vozes que vêm com o Kokoro e o Qwen CustomVoice e diga como a fala deve soar.</p>
+              <ul class="checklist">
+                <li><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"></path></svg><span><strong>Instruções de interpretação:</strong> “fale devagar”, “sussurrando”, “animado”.</span></li>
+                <li><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"></path></svg><span><strong>Marcações de som:</strong> <code>[laugh]</code>, <code>[sigh]</code> e <code>[gasp]</code> no meio do texto, no Chatterbox Turbo.</span></li>
+                <li><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"></path></svg><span><strong>Versões de cada fala:</strong> gere de novo, aplique outro efeito e o original fica guardado.</span></li>
+              </ul>
+            </div>
+            <figure class="shot reveal" style="margin: 0">
+              <img src="assets/img/app-historias.webp" width="2160" height="1350" alt="Editor de Histórias do Tunebox com falas de Marina e Caio e a linha do tempo embaixo" loading="lazy" />
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dictation -->
+      <section class="section band" id="ditado">
+        <div class="wrap split">
+          <div class="reveal">
+            <p class="eyebrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,44H32A20,20,0,0,0,12,64V192a20,20,0,0,0,20,20H224a20,20,0,0,0,20-20V64A20,20,0,0,0,224,44Zm-4,144H36V68H220ZM52,128a12,12,0,0,1,12-12H192a12,12,0,0,1,0,24H64A12,12,0,0,1,52,128Zm0-36A12,12,0,0,1,64,80H192a12,12,0,0,1,0,24H64A12,12,0,0,1,52,92Zm0,72a12,12,0,0,1,12-12h8a12,12,0,0,1,0,24H64A12,12,0,0,1,52,164Zm108,0a12,12,0,0,1-12,12H108a12,12,0,0,1,0-24h40A12,12,0,0,1,160,164Zm44,0a12,12,0,0,1-12,12h-8a12,12,0,0,1,0-24h8A12,12,0,0,1,204,164Z"></path></svg> Ditado</p>
+            <h2>Fale em vez de digitar. Em qualquer lugar.</h2>
+            <p class="lead">Segure o atalho, fale, solte. O Whisper transcreve no seu computador e um modelo de linguagem local arruma o texto antes de colar.</p>
+            <ul class="checklist">
+              <li><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"></path></svg><span><strong>Segurar para falar ou tocar para ligar.</strong> Você escolhe as teclas.</span></li>
+              <li><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"></path></svg><span><strong>Cola no campo certo</strong> (Windows) sem bagunçar sua área de transferência.</span></li>
+              <li><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"></path></svg><span><strong>Tudo fica em Capturas:</strong> ouça de novo, refine, exporte ou transforme em amostra de voz.</span></li>
+            </ul>
+            <div class="sizes" aria-label="Tamanhos do Whisper">
+              <span class="chip">Base</span><span class="chip">Small</span><span class="chip">Medium</span><span class="chip">Large</span><span class="chip">Turbo <small>8× mais rápido</small></span>
+            </div>
+          </div>
+          <div class="dictation reveal" aria-hidden="true">
+            <div class="fake-field">Lembrar de mandar o orçamento para a Ana amanhã cedo<span class="caret"></span></div>
+            <div class="pill"><span class="dot"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,180a52.06,52.06,0,0,0,52-52V64A52,52,0,0,0,76,64v64A52.06,52.06,0,0,0,128,180ZM100,64a28,28,0,0,1,56,0v64a28,28,0,0,1-56,0Zm40,155.22V240a12,12,0,0,1-24,0V219.22A92.14,92.14,0,0,1,36,128a12,12,0,0,1,24,0,68,68,0,0,0,136,0,12,12,0,0,1,24,0A92.14,92.14,0,0,1,140,219.22Z"></path></svg></span>Ouvindo<span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+            <div class="keys"><kbd>Ctrl</kbd>+<kbd>Shift</kbd><span style="margin-left: 6px">segure para falar</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Agents -->
+      <section class="section" id="agentes">
+        <div class="wrap split">
+          <div class="reveal">
+            <p class="eyebrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M72,104a16,16,0,1,1,16,16A16,16,0,0,1,72,104Zm96,16a16,16,0,1,0-16-16A16,16,0,0,0,168,120Zm68-40V192a36,36,0,0,1-36,36H56a36,36,0,0,1-36-36V80A36,36,0,0,1,56,44h60V16a12,12,0,0,1,24,0V44h60A36,36,0,0,1,236,80Zm-24,0a12,12,0,0,0-12-12H56A12,12,0,0,0,44,80V192a12,12,0,0,0,12,12H200a12,12,0,0,0,12-12Zm-12,82a30,30,0,0,1-30,30H86a30,30,0,0,1,0-60h84A30,30,0,0,1,200,162Zm-80-6v12h16V156ZM86,168H96V156H86a6,6,0,0,0,0,12Zm90-6a6,6,0,0,0-6-6H160v12h10A6,6,0,0,0,176,162Z"></path></svg> Para agentes de IA</p>
+            <h2>Seu agente de IA pode falar com você</h2>
+            <p class="lead">O Tunebox tem um servidor MCP embutido. Claude Code, Cursor, Cline e outros chamam <code>tunebox_speak</code> e avisam, com uma voz que você escolheu, quando terminam uma tarefa.</p>
+            <ul class="checklist">
+              <li><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"></path></svg><span><strong>Uma voz para cada agente,</strong> assim você sabe quem está falando sem olhar.</span></li>
+              <li><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"></path></svg><span><strong>API REST local</strong> para scripts, automações e seus próprios apps.</span></li>
+            </ul>
+          </div>
+          <div class="code reveal">
+            <div class="code-head" role="tablist" aria-label="Exemplos">
+              <button class="tab" role="tab" aria-selected="true" aria-controls="ex-claude" id="t-claude">Claude Code</button>
+              <button class="tab" role="tab" aria-selected="false" aria-controls="ex-json" id="t-json" tabindex="-1">Cursor e outros</button>
+              <button class="tab" role="tab" aria-selected="false" aria-controls="ex-curl" id="t-curl" tabindex="-1">API REST</button>
+              <button class="copy" type="button" aria-label="Copiar o exemplo"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,28H88A12,12,0,0,0,76,40V76H40A12,12,0,0,0,28,88V216a12,12,0,0,0,12,12H168a12,12,0,0,0,12-12V180h36a12,12,0,0,0,12-12V40A12,12,0,0,0,216,28ZM156,204H52V100H156Zm48-48H180V88a12,12,0,0,0-12-12H100V52H204Z"></path></svg><span>Copiar</span></button>
+            </div>
+<pre id="ex-claude" role="tabpanel" aria-labelledby="t-claude"><code><span class="t-f">claude</span> mcp add --transport http tunebox \
+  <span class="t-s">http://127.0.0.1:17493/mcp</span> \
+  --header <span class="t-s">"X-Tunebox-Client-Id: claude-code"</span></code></pre>
+<pre id="ex-json" role="tabpanel" aria-labelledby="t-json" hidden><code>{
+  <span class="t-k">"mcpServers"</span>: {
+    <span class="t-k">"tunebox"</span>: {
+      <span class="t-k">"url"</span>: <span class="t-s">"http://127.0.0.1:17493/mcp"</span>,
+      <span class="t-k">"headers"</span>: { <span class="t-k">"X-Tunebox-Client-Id"</span>: <span class="t-s">"cursor"</span> }
+    }
+  }
+}</code></pre>
+<pre id="ex-curl" role="tabpanel" aria-labelledby="t-curl" hidden><code><span class="t-f">curl</span> -X POST <span class="t-s">http://127.0.0.1:17493/speak</span> \
+  -H <span class="t-s">'Content-Type: application/json'</span> \
+  -d <span class="t-s">'{"text":"Build pronto.","profile":"Marina"}'</span></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Personalities -->
+      <section class="section tinted">
+        <div class="wrap">
+          <div class="section-head center reveal">
+            <p class="eyebrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M172,108a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,108Zm-12,28H96a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24Zm76-8A108,108,0,0,1,78.77,224.15L46.34,235A20,20,0,0,1,21,209.66l10.81-32.43A108,108,0,1,1,236,128Zm-24,0A84,84,0,1,0,55.27,170.06a12,12,0,0,1,1,9.81l-9.93,29.79,29.79-9.93a12.1,12.1,0,0,1,3.8-.62,12,12,0,0,1,6,1.62A84,84,0,0,0,212,128Z"></path></svg> Personalidades</p>
+            <h2>Dê um jeito de falar para cada voz</h2>
+            <p class="lead">Escreva quem é aquela voz. Um modelo de linguagem que roda junto com o Tunebox escreve, reescreve ou responde no estilo dela.</p>
+          </div>
+          <div class="modes">
+            <article class="card mode reveal">
+              <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M230.14,70.54,185.46,25.85a20,20,0,0,0-28.29,0L33.86,149.17A19.85,19.85,0,0,0,28,163.31V208a20,20,0,0,0,20,20H92.69a19.86,19.86,0,0,0,14.14-5.86L230.14,98.82a20,20,0,0,0,0-28.28ZM91,204H52V165l84-84,39,39ZM192,103,153,64l18.34-18.34,39,39Z"></path></svg></div>
+              <h3>Compor</h3>
+              <p>A voz cria uma fala nova a partir de um tema.</p>
+              <div class="bubble"><span class="who">Você</span>Abertura do episódio sobre café</div>
+              <div class="bubble out"><span class="who">Marina</span>Pega a sua xícara e vem comigo, que hoje o assunto é cheiroso.</div>
+            </article>
+            <article class="card mode reveal">
+              <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M228,48V96a12,12,0,0,1-12,12H168a12,12,0,0,1,0-24h19l-7.8-7.8a75.55,75.55,0,0,0-53.32-22.26h-.43A75.49,75.49,0,0,0,72.39,75.57,12,12,0,1,1,55.61,58.41a99.38,99.38,0,0,1,69.87-28.47H126A99.42,99.42,0,0,1,196.2,59.23L204,67V48a12,12,0,0,1,24,0ZM183.61,180.43a75.49,75.49,0,0,1-53.09,21.63h-.43A75.55,75.55,0,0,1,76.77,179.8L69,172H88a12,12,0,0,0,0-24H40a12,12,0,0,0-12,12v48a12,12,0,0,0,24,0V189l7.8,7.8A99.42,99.42,0,0,0,130,226.06h.56a99.38,99.38,0,0,0,69.87-28.47,12,12,0,0,0-16.78-17.16Z"></path></svg></div>
+              <h3>Reescrever</h3>
+              <p>Seu texto, mas com o jeito daquela voz.</p>
+              <div class="bubble"><span class="who">Você</span>A entrega vai atrasar dois dias.</div>
+              <div class="bubble out"><span class="who">Caio</span>Más notícias, pessoal: a entrega chega com dois dias de atraso.</div>
+            </article>
+            <article class="card mode reveal">
+              <div class="tile coral"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M172,108a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,108Zm-12,28H96a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24Zm76-8A108,108,0,0,1,78.77,224.15L46.34,235A20,20,0,0,1,21,209.66l10.81-32.43A108,108,0,1,1,236,128Zm-24,0A84,84,0,1,0,55.27,170.06a12,12,0,0,1,1,9.81l-9.93,29.79,29.79-9.93a12.1,12.1,0,0,1,3.8-.62,12,12,0,0,1,6,1.62A84,84,0,0,0,212,128Z"></path></svg></div>
+              <h3>Responder</h3>
+              <p>A voz responde como se fosse uma conversa.</p>
+              <div class="bubble"><span class="who">Você</span>Que horas começa a live?</div>
+              <div class="bubble out"><span class="who">Aurora</span>Às oito em ponto! Traz pipoca que hoje vai ser bom.</div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Models -->
+      <section class="section" id="modelos">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M234.36,170A12,12,0,0,1,230,186.37l-96,56a12,12,0,0,1-12.1,0l-96-56a12,12,0,0,1,12.09-20.74l90,52.48L218,165.63A12,12,0,0,1,234.36,170ZM218,117.63,128,170.11,38.05,117.63A12,12,0,0,0,26,138.37l96,56a12,12,0,0,0,12.1,0l96-56A12,12,0,0,0,218,117.63ZM20,80a12,12,0,0,1,6-10.37l96-56a12.06,12.06,0,0,1,12.1,0l96,56a12,12,0,0,1,0,20.74l-96,56a12,12,0,0,1-12.1,0l-96-56A12,12,0,0,1,20,80Zm35.82,0L128,122.11,200.18,80,128,37.89Z"></path></svg> Modelos</p>
+            <h2>Nove motores de voz. Você escolhe a cada fala.</h2>
+            <p class="lead">Baixe só os que quiser, direto pelo app. Os modelos ficam guardados no seu disco.</p>
+          </div>
+          <div class="models">
+            <article class="card reveal">
+              <div class="tile coral"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M60,96v64a12,12,0,0,1-24,0V96a12,12,0,0,1,24,0ZM88,20A12,12,0,0,0,76,32V224a12,12,0,0,0,24,0V32A12,12,0,0,0,88,20Zm40,32a12,12,0,0,0-12,12V192a12,12,0,0,0,24,0V64A12,12,0,0,0,128,52Zm40,32a12,12,0,0,0-12,12v64a12,12,0,0,0,24,0V96A12,12,0,0,0,168,84Zm40-16a12,12,0,0,0-12,12v96a12,12,0,0,0,24,0V80A12,12,0,0,0,208,68Z"></path></svg></div>
+              <h3>Texto para fala</h3>
+              <ul class="model-list">
+                <li>Qwen3-TTS <span>10 idiomas, segue instruções</span></li>
+                <li>Qwen CustomVoice <span>vozes prontas</span></li>
+                <li>Qwen VoiceDesign <span>voz por descrição</span></li>
+                <li>Chatterbox Multilingual <span>23 idiomas</span></li>
+                <li>Chatterbox Turbo <span>marcações de som</span></li>
+                <li>Kokoro <span>54 vozes, leve</span></li>
+                <li>LuxTTS <span>rápido no processador</span></li>
+                <li>TADA <span>áudios bem longos</span></li>
+                <li>OmniVoice <span>uso não comercial</span></li>
+              </ul>
+            </article>
+            <article class="card reveal">
+              <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,180a52.06,52.06,0,0,0,52-52V64A52,52,0,0,0,76,64v64A52.06,52.06,0,0,0,128,180ZM100,64a28,28,0,0,1,56,0v64a28,28,0,0,1-56,0Zm40,155.22V240a12,12,0,0,1-24,0V219.22A92.14,92.14,0,0,1,36,128a12,12,0,0,1,24,0,68,68,0,0,0,136,0,12,12,0,0,1,24,0A92.14,92.14,0,0,1,140,219.22Z"></path></svg></div>
+              <h3>Transcrição</h3>
+              <ul class="model-list">
+                <li>Whisper Base <span>leve</span></li>
+                <li>Whisper Small <span></span></li>
+                <li>Whisper Medium <span></span></li>
+                <li>Whisper Large <span>mais preciso</span></li>
+                <li>Whisper Turbo <span>mais rápido</span></li>
+              </ul>
+            </article>
+            <article class="card reveal">
+              <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M199,125.31l-49.88-18.39L130.69,57a19.92,19.92,0,0,0-37.38,0L74.92,106.92,25,125.31a19.92,19.92,0,0,0,0,37.38l49.88,18.39L93.31,231a19.92,19.92,0,0,0,37.38,0l18.39-49.88L199,162.69a19.92,19.92,0,0,0,0-37.38Zm-63.38,35.16a12,12,0,0,0-7.11,7.11L112,212.28l-16.47-44.7a12,12,0,0,0-7.11-7.11L43.72,144l44.7-16.47a12,12,0,0,0,7.11-7.11L112,75.72l16.47,44.7a12,12,0,0,0,7.11,7.11L180.28,144ZM140,40a12,12,0,0,1,12-12h12V16a12,12,0,0,1,24,0V28h12a12,12,0,0,1,0,24H188V64a12,12,0,0,1-24,0V52H152A12,12,0,0,1,140,40ZM252,88a12,12,0,0,1-12,12h-4v4a12,12,0,0,1-24,0v-4h-4a12,12,0,0,1,0-24h4V72a12,12,0,0,1,24,0v4h4A12,12,0,0,1,252,88Z"></path></svg></div>
+              <h3>Modelo de linguagem</h3>
+              <ul class="model-list">
+                <li>Qwen3 <span>incluído</span></li>
+                <li>Servidor próprio <span>compatível com OpenAI</span></li>
+              </ul>
+              <p>Arruma as transcrições e dá voz às personalidades. Se quiser, aponte para o seu Ollama, LM Studio ou llama.cpp.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Privacy -->
+      <section class="section band">
+        <div class="wrap">
+          <div class="section-head center reveal">
+            <p class="eyebrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,76H180V56A52,52,0,0,0,76,56V76H48A20,20,0,0,0,28,96V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V96A20,20,0,0,0,208,76ZM100,56a28,28,0,0,1,56,0V76H100ZM204,204H52V100H204Zm-60-52a16,16,0,1,1-16-16A16,16,0,0,1,144,152Z"></path></svg> Privacidade</p>
+            <h2>Sua voz não sai da sua máquina</h2>
+            <p class="lead">Modelos, vozes clonadas, gravações e transcrições ficam numa pasta do seu computador. Sem conta, sem assinatura e sem limite de uso.</p>
+          </div>
+          <div class="stats">
+            <div class="stat reveal"><b>9</b><span>motores de texto para fala</span></div>
+            <div class="stat reveal"><b>23</b><span>idiomas</span></div>
+            <div class="stat reveal"><b>50+</b><span>vozes prontas</span></div>
+            <div class="stat reveal"><b>R$ 0</b><span>para sempre, código aberto</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Steps -->
+      <section class="section" id="baixar">
+        <div class="wrap">
+          <div class="section-head center reveal">
+            <p class="eyebrow"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,0,0,1,24,0v52H204V144a12,12,0,0,1,24,0Zm-108.49,8.49a12,12,0,0,0,17,0l40-40a12,12,0,0,0-17-17L140,115V32a12,12,0,0,0-24,0v83L96.49,95.51a12,12,0,0,0-17,17Z"></path></svg> Começar</p>
+            <h2>Pronto em três passos</h2>
+          </div>
+          <div class="steps">
+            <article class="card step reveal">
+              <h3>Baixe e instale</h3>
+              <p>No Windows, use o instalador <code>.msi</code>. No Linux, o <code>.AppImage</code> ou o <code>.deb</code>.</p>
+            </article>
+            <article class="card step reveal">
+              <h3>Escolha um modelo</h3>
+              <p>Na primeira vez, o app sugere um modelo de voz e baixa para você. Depois funciona sem internet.</p>
+            </article>
+            <article class="card step reveal">
+              <h3>Crie sua primeira voz</h3>
+              <p>Grave alguns segundos ou escolha uma voz pronta, escreva um texto e clique para gerar.</p>
+            </article>
+          </div>
+          <div class="hero-actions reveal" style="margin-top: 40px">
+            <a class="btn btn-primary" href="https://github.com/trapporomeu/tunebox/releases/latest"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M104,144v51.64a8,8,0,0,1-8,8,8.54,8.54,0,0,1-1.43-.13l-64-11.64A8,8,0,0,1,24,184V144a8,8,0,0,1,8-8H96A8,8,0,0,1,104,144Zm-2.87-89.78a8,8,0,0,0-6.56-1.73l-64,11.64A8,8,0,0,0,24,72v40a8,8,0,0,0,8,8H96a8,8,0,0,0,8-8V60.36A8,8,0,0,0,101.13,54.22ZM208,136H128a8,8,0,0,0-8,8v57.45a8,8,0,0,0,6.57,7.88l80,14.54A7.61,7.61,0,0,0,208,224a8,8,0,0,0,8-8V144A8,8,0,0,0,208,136Zm5.13-102.14a8,8,0,0,0-6.56-1.73l-80,14.55A8,8,0,0,0,120,54.55V112a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V40A8,8,0,0,0,213.13,33.86Z"></path></svg>Baixar para Windows</a>
+            <a class="btn btn-outline" href="https://github.com/trapporomeu/tunebox/releases/latest"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M161.22,209.74a4,4,0,0,1-3.31,6.26H98.1a4,4,0,0,1-3.31-6.26,40,40,0,0,1,66.43,0Zm68.93,3.37a8.29,8.29,0,0,1-6.43,2.89H184.56a4,4,0,0,1-3.76-2.65,56,56,0,0,0-105.59,0A4,4,0,0,1,71.45,216H32.23a8.2,8.2,0,0,1-6.42-2.93A8,8,0,0,1,25.75,203c.06-.07,7.64-9.78,15.12-28.72C47.77,156.8,56,127.64,56,88a72,72,0,0,1,144,0c0,39.64,8.23,68.8,15.13,86.28,7.48,18.94,15.06,28.65,15.13,28.74A8,8,0,0,1,230.15,213.11ZM88,100a12,12,0,1,0,12-12A12,12,0,0,0,88,100Zm79.16,32.42a8,8,0,0,0-10.73-3.58L128,143.06,99.58,128.84a8,8,0,0,0-7.15,14.32l32,16a8,8,0,0,0,7.15,0l32-16A8,8,0,0,0,167.16,132.42ZM168,100a12,12,0,1,0-12,12A12,12,0,0,0,168,100Z"></path></svg>Baixar para Linux</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="section tinted" id="perguntas">
+        <div class="wrap">
+          <div class="section-head center reveal">
+            <h2>Perguntas frequentes</h2>
+          </div>
+          <div class="faq reveal">
+            <details>
+              <summary>O Tunebox é grátis mesmo?</summary>
+              <p>Sim. O código é aberto e não existe plano pago, conta ou limite de uso. Você só precisa de espaço no disco para os modelos.</p>
+            </details>
+            <details>
+              <summary>Precisa de internet?</summary>
+              <p>Só para baixar o app e os modelos que você escolher. Depois disso, gerar fala, clonar vozes e ditar funciona offline.</p>
+            </details>
+            <details>
+              <summary>Meu computador aguenta?</summary>
+              <p>Uma placa de vídeo NVIDIA ou AMD deixa tudo bem mais rápido, mas não é obrigatória. Modelos leves como Kokoro e LuxTTS rodam bem só no processador.</p>
+            </details>
+            <details>
+              <summary>Funciona em português?</summary>
+              <p>Sim. O app está em português do Brasil e vários modelos falam português, como o Qwen3-TTS e o Chatterbox Multilingual.</p>
+            </details>
+            <details>
+              <summary>Tem versão para Mac?</summary>
+              <p>Por enquanto o Tunebox é feito para Windows e Linux.</p>
+            </details>
+            <details>
+              <summary>Posso clonar a voz de qualquer pessoa?</summary>
+              <p>Use apenas a sua voz ou a de quem deu permissão. Clonar a voz de alguém sem autorização pode ser crime e fere a privacidade da pessoa.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="section">
+        <div class="wrap">
+          <div class="cta reveal">
+            <svg class="cta-wave" viewBox="0 0 1400 200" fill="none" aria-hidden="true">
+              <path d="M0 100 C55 10 100 10 155 100 S255 190 310 100 S410 10 465 100 S565 190 620 100 S720 10 775 100 S875 190 930 100 S1030 10 1085 100 S1185 190 1240 100 S1345 10 1400 100" stroke="currentColor" stroke-width="24" stroke-linecap="round" />
+            </svg>
+            <img class="cta-logo" src="assets/img/tunebox-symbol-dark-bg.svg" alt="" width="72" height="72" />
+            <h2>Comece a criar vozes hoje</h2>
+            <p class="lead">Baixe o Tunebox, escolha um modelo e gere sua primeira fala em poucos minutos.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary js-download" href="https://github.com/trapporomeu/tunebox/releases/latest"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,0,0,1,24,0v52H204V144a12,12,0,0,1,24,0Zm-108.49,8.49a12,12,0,0,0,17,0l40-40a12,12,0,0,0-17-17L140,115V32a12,12,0,0,0-24,0v83L96.49,95.51a12,12,0,0,0-17,17Z"></path></svg><span class="js-download-label">Baixar o Tunebox</span></a>
+              <a class="btn btn-outline" href="https://github.com/trapporomeu/tunebox"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,104v8a56.06,56.06,0,0,1-48.44,55.47A39.8,39.8,0,0,1,176,192v40a8,8,0,0,1-8,8H104a8,8,0,0,1-8-8V216H72a40,40,0,0,1-40-40A24,24,0,0,0,8,152a8,8,0,0,1,0-16,40,40,0,0,1,40,40,24,24,0,0,0,24,24H96v-8a39.8,39.8,0,0,1,8.44-24.53A56.06,56.06,0,0,1,56,112v-8a58.14,58.14,0,0,1,7.69-28.32A59.78,59.78,0,0,1,69.07,28,8,8,0,0,1,76,24a59.75,59.75,0,0,1,48,24h24a59.75,59.75,0,0,1,48-24,8,8,0,0,1,6.93,4,59.74,59.74,0,0,1,5.37,47.68A58,58,0,0,1,216,104Z"></path></svg>Ver no GitHub</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <a class="brand" href="#topo">
+          <img class="logo-light" src="assets/img/tunebox-symbol.svg" alt="" width="36" height="36" />
+          <img class="logo-dark" src="assets/img/tunebox-symbol-dark-bg.svg" alt="" width="36" height="36" />
+          Tunebox
+        </a>
+        <nav class="footer-links" aria-label="Links">
+          <a href="https://github.com/trapporomeu/tunebox/releases">Versões</a>
+          <a href="https://github.com/trapporomeu/tunebox/tree/main/docs/content/docs">Documentação</a>
+          <a href="https://github.com/trapporomeu/tunebox/issues">Relatar um problema</a>
+          <a href="https://github.com/trapporomeu/tunebox/blob/main/LICENSE">Licença</a>
+        </nav>
+        <span>Feito para rodar no seu computador.</span>
+      </div>
+    </footer>
+
+    <script src="assets/site.js" defer></script>
+  </body>
+</html>
