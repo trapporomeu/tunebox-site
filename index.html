@@ -288,7 +288,7 @@
 <pre id="code-mcp"><code>{
   <span class="t-k">"mcpServers"</span>: {
     <span class="t-k">"tunebox"</span>: {
-      <span class="t-k">"url"</span>: <span class="t-s">"http://127.0.0.1:17493/mcp"</span>
+      <span class="t-k">"url"</span>: <span class="t-s">"http://127.0.0.1:17620/mcp"</span>
     }
   }
 }</code></pre>
@@ -384,7 +384,7 @@
           </div>
           <div class="grid g2">
             <div class="card reveal">
-              <div class="api-head">Referência da API <code>http://127.0.0.1:17493</code></div>
+              <div class="api-head">Referência da API <code>http://127.0.0.1:17620</code></div>
               <ul class="endpoints">
                 <li><span class="method post">POST</span><code>/generate</code><span>Gerar fala</span></li>
                 <li><span class="method post">POST</span><code>/generate/{id}/cancel</code><span>Cancelar uma geração</span></li>
@@ -399,7 +399,7 @@
             </div>
             <div class="code reveal">
               <div class="code-head">Gerar uma fala · curl<button class="copy" type="button" data-copy="code-api"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,28H88A12,12,0,0,0,76,40V76H40A12,12,0,0,0,28,88V216a12,12,0,0,0,12,12H168a12,12,0,0,0,12-12V180h36a12,12,0,0,0,12-12V40A12,12,0,0,0,216,28ZM156,204H52V100H156Zm48-48H180V88a12,12,0,0,0-12-12H100V52H204Z"></path></svg><span>Copiar</span></button></div>
-<pre id="code-api"><code><span class="t-f">curl</span> -X POST <span class="t-s">http://127.0.0.1:17493/generate</span> \
+<pre id="code-api"><code><span class="t-f">curl</span> -X POST <span class="t-s">http://127.0.0.1:17620/generate</span> \
   -H <span class="t-s">"Content-Type: application/json"</span> \
   -d <span class="t-s">'{
     "text": "Bem-vindo ao jogo, jogador um.",
@@ -410,7 +410,7 @@
   }'</span>
 
 <span class="t-c"># A resposta traz o id da fala. Para baixar o áudio:</span>
-<span class="t-f">curl</span> <span class="t-s">http://127.0.0.1:17493/history/ID/export-audio</span> \
+<span class="t-f">curl</span> <span class="t-s">http://127.0.0.1:17620/history/ID/export-audio</span> \
   --output fala.wav</code></pre>
             </div>
           </div>
