@@ -19,219 +19,81 @@
       })();
     </script>
   </head>
-  <body class="w-body">
-    <div class="w-app">
-      <aside class="w-side" aria-label="Menu">
-        <a class="brand" href="../" aria-label="Tunebox, voltar ao site">
-          <img class="logo-light" src="../assets/img/tunebox-symbol.svg" alt="" width="30" height="30" />
-          <img class="logo-dark" src="../assets/img/tunebox-symbol-dark-bg.svg" alt="" width="30" height="30" />
-          Tunebox <span class="w-badge-web">WEB</span>
+  <body class="w-body a-body">
+    <div class="a-app">
+      <aside class="a-side" aria-label="Menu">
+        <a class="a-brand" href="../" aria-label="Tunebox Web, voltar ao site">
+          <img class="logo-light" src="../assets/img/tunebox-symbol.svg" alt="" width="36" height="36" />
+          <img class="logo-dark" src="../assets/img/tunebox-symbol-dark-bg.svg" alt="" width="36" height="36" />
+          <span>Tunebox <span class="w-badge-web">WEB</span></span>
         </a>
-        <nav class="w-nav">
-          <a href="#gerar" data-view="gerar"><span class="ic wi-wave"></span>Gerar fala</a>
-          <a href="#vozes" data-view="vozes"><span class="ic wi-voice"></span>Vozes</a>
-          <a href="#transcrever" data-view="transcrever"><span class="ic wi-document"></span>Transcrever</a>
-          <a href="#historico" data-view="historico"><span class="ic wi-history"></span>Histórico</a>
-          <a href="#configuracoes" data-view="configuracoes"><span class="ic wi-settings"></span>Configurações</a>
+        <nav class="a-nav">
+          <a class="a-item" href="#gerar" data-view="gerar" title="Gerar fala"><span class="ic wi-chat"></span><span>Gerar fala</span></a>
+          <a class="a-item" href="#vozes" data-view="vozes" title="Vozes"><span class="ic wi-users"></span><span>Vozes</span></a>
+          <a class="a-item" href="#capturas" data-view="capturas" title="Capturas"><span class="ic wi-disc"></span><span>Capturas</span></a>
+          <a class="a-item a-only-sm" href="#configuracoes" data-view="configuracoes" title="Configurações"><span class="ic wi-settings"></span><span>Ajustes</span></a>
         </nav>
-        <div class="w-side-foot">
-          <div class="w-get-app">
-            <strong>Quer clonar sua voz?</strong>
-            <p>O app para Windows e Linux clona vozes, tem mais motores e funciona sem internet.</p>
-            <a class="w-link" href="../#baixar">Baixar o app grátis</a>
-          </div>
-          <a class="w-me" href="#configuracoes" data-view-link="configuracoes">
+        <div class="a-side-foot">
+          <a class="a-item" href="#configuracoes" data-view="configuracoes" title="Configurações"><span class="ic wi-settings"></span><span>Configurações</span></a>
+          <a class="a-promo" href="../#baixar">
+            <b>Quer clonar sua voz?</b>
+            <span>O app para computador clona vozes e funciona sem internet.</span>
+            <u>Baixar o app grátis</u>
+          </a>
+          <a class="a-me" href="#configuracoes" title="Sua conta">
             <span class="w-avatar c3">RC</span>
-            <span class="w-me-text"><b>Romeu</b><span>romeu@exemplo.com</span></span>
+            <span class="a-me-text"><b>Romeu</b><span>romeu@exemplo.com</span></span>
           </a>
         </div>
       </aside>
-      <div class="w-scrim" data-close-menu></div>
 
-      <main class="w-main">
-        <!-- Generate speech -->
-        <section class="w-view" data-page="gerar" aria-labelledby="t-gerar">
-          <div class="w-top">
-            <div>
-              <h1 id="t-gerar">Gerar fala</h1>
-              <p>Escreva o texto, escolha a voz e aperte Gerar.</p>
-            </div>
-            <div class="w-top-actions">
-              <button class="icon-btn w-burger" type="button" aria-label="Abrir menu" data-open-menu><span class="ic wi-menu"></span></button>
-              <button class="icon-btn theme-toggle" type="button" aria-label="Trocar tema claro ou escuro">
-                <span class="i-moon"><span class="ic wi-moon"></span></span><span class="i-sun"><span class="ic wi-sun"></span></span>
-              </button>
-            </div>
-          </div>
+      <main class="a-main">
+        <div class="a-mobile-top">
+          <a class="a-brand" href="../">
+            <img class="logo-light" src="../assets/img/tunebox-symbol.svg" alt="" width="30" height="30" />
+            <img class="logo-dark" src="../assets/img/tunebox-symbol-dark-bg.svg" alt="" width="30" height="30" />
+            <span>Tunebox <span class="w-badge-web">WEB</span></span>
+          </a>
+          <button class="icon-btn theme-toggle" type="button" aria-label="Trocar tema claro ou escuro">
+            <span class="i-moon"><span class="ic wi-moon"></span></span><span class="i-sun"><span class="ic wi-sun"></span></span>
+          </button>
+        </div>
 
-          <div class="w-gen">
-            <div class="w-card w-composer">
-              <div class="w-voice-pick">
-                <span class="w-avatar c1">DO</span>
-                <span class="w-me-text"><b>Dora</b><span>Português · feminina</span></span>
-                <button class="w-round" type="button" aria-label="Ouvir amostra da voz"><span class="ic wi-play"></span></button>
-                <a class="w-btn-ghost" href="#vozes" data-view-link="vozes">Trocar voz</a>
+        <!-- Gerar fala: the app's main screen -->
+        <section class="a-view" data-page="gerar" aria-labelledby="t-gerar">
+          <div class="a-gen">
+            <div class="a-editor">
+              <div class="a-editor-scroll">
+                <div class="a-head">
+                  <div>
+                    <h1 class="a-title" id="t-gerar">Gerar fala</h1>
+                    <p class="a-sub">Escreva o texto, escolha a voz e gere. Tudo direto no navegador.</p>
+                  </div>
+                  <div class="a-head-actions">
+                    <a class="a-btn" href="#vozes"><span class="ic wi-users"></span>Ver todas as vozes</a>
+                  </div>
+                </div>
+                <div class="a-voice-grid" data-voice-grid></div>
+                <p class="a-note"><span class="ic wi-info"></span>Estas são vozes prontas. Para clonar a sua, use o app para computador.</p>
               </div>
-              <label class="w-label" for="gen-text">Texto</label>
-              <textarea class="w-textarea" id="gen-text" maxlength="5000">Olá! Este é o Tunebox Web. Escreva qualquer texto aqui e ele vira fala em poucos segundos, direto no navegador.</textarea>
-              <div class="w-controls">
-                <div>
-                  <label class="w-label" for="gen-lang">Idioma</label>
-                  <div class="w-select-wrap">
-                    <select class="w-select" id="gen-lang">
-                      <option>Português (Brasil)</option>
-                      <option>Inglês (EUA)</option>
-                      <option>Inglês (Reino Unido)</option>
-                      <option>Espanhol</option>
-                      <option>Francês</option>
-                      <option>Italiano</option>
-                      <option>Japonês</option>
-                      <option>Chinês</option>
-                      <option>Hindi</option>
+
+              <div class="a-composer">
+                <div class="a-composer-row">
+                  <textarea id="gen-text" rows="1" placeholder="Gerar fala usando Dora..." aria-label="Texto para virar fala" data-gen-text></textarea>
+                  <button class="a-send" type="button" aria-label="Gerar fala" data-fake-generate><span class="ic wi-up"></span></button>
+                </div>
+                <div class="a-composer-ctrls">
+                  <div class="a-select-wrap">
+                    <select class="a-select" aria-label="Idioma">
+                      <option>Português</option><option>Inglês</option><option>Espanhol</option><option>Francês</option>
+                      <option>Italiano</option><option>Japonês</option><option>Chinês</option><option>Hindi</option>
                     </select>
                     <span class="ic wi-chevron"></span>
                   </div>
-                </div>
-                <div>
-                  <label class="w-label" for="gen-speed">Velocidade</label>
-                  <div class="w-range-row">
-                    <input class="w-range" id="gen-speed" type="range" min="0.5" max="2" step="0.1" value="1" />
-                    <output for="gen-speed">1,0×</output>
-                  </div>
-                </div>
-                <div>
-                  <label class="w-label" for="gen-format">Formato</label>
-                  <div class="w-select-wrap">
-                    <select class="w-select" id="gen-format">
-                      <option>MP3</option>
-                      <option>WAV</option>
-                    </select>
-                    <span class="ic wi-chevron"></span>
-                  </div>
-                </div>
-              </div>
-              <div class="w-composer-foot">
-                <span class="w-count"><span data-count>118</span> / 5000 caracteres</span>
-                <button class="btn btn-primary" type="button" data-fake-generate><span class="ic wi-wave"></span>Gerar fala</button>
-              </div>
-            </div>
-
-            <div>
-              <div class="w-panel-title">
-                <h2>Recentes</h2>
-                <a class="w-btn-ghost" href="#historico" data-view-link="historico">Ver tudo</a>
-              </div>
-              <div class="w-list" data-recent>
-                <article class="w-card w-item">
-                  <button class="w-round is-primary" type="button" aria-label="Tocar" data-play><span class="ic wi-play"></span></button>
-                  <div class="w-item-body">
-                    <div class="w-item-head"><b>Dora</b><span class="w-pill">PT</span><span class="w-mono">0:07 · agora</span></div>
-                    <p class="w-item-text">Bom dia! Hoje vamos falar sobre como montar o seu primeiro podcast em casa.</p>
-                    <div class="w-wave-row"><div class="w-bars" data-bars="48"></div><button class="w-round" type="button" aria-label="Baixar"><span class="ic wi-download"></span></button></div>
-                  </div>
-                </article>
-                <article class="w-card w-item">
-                  <button class="w-round is-primary" type="button" aria-label="Tocar" data-play><span class="ic wi-play"></span></button>
-                  <div class="w-item-body">
-                    <div class="w-item-head"><b>Alex</b><span class="w-pill">PT</span><span class="w-mono">0:12 · há 5 min</span></div>
-                    <p class="w-item-text">Capítulo três. O barco saiu antes do amanhecer, e ninguém olhou para trás.</p>
-                    <div class="w-wave-row"><div class="w-bars" data-bars="48"></div><button class="w-round" type="button" aria-label="Baixar"><span class="ic wi-download"></span></button></div>
-                  </div>
-                </article>
-                <article class="w-card w-item">
-                  <button class="w-round is-primary" type="button" aria-label="Tocar" data-play><span class="ic wi-play"></span></button>
-                  <div class="w-item-body">
-                    <div class="w-item-head"><b>Heart</b><span class="w-pill">EN</span><span class="w-mono">0:05 · ontem</span></div>
-                    <p class="w-item-text">Good morning! Here is your daily summary.</p>
-                    <div class="w-wave-row"><div class="w-bars" data-bars="48"></div><button class="w-round" type="button" aria-label="Baixar"><span class="ic wi-download"></span></button></div>
-                  </div>
-                </article>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Voices -->
-        <section class="w-view" data-page="vozes" aria-labelledby="t-vozes" hidden>
-          <div class="w-top">
-            <div>
-              <h1 id="t-vozes">Vozes</h1>
-              <p>Vozes prontas para usar. Ouça uma amostra e escolha a sua.</p>
-            </div>
-            <div class="w-top-actions">
-              <button class="icon-btn w-burger" type="button" aria-label="Abrir menu" data-open-menu><span class="ic wi-menu"></span></button>
-            </div>
-          </div>
-          <div class="w-filters">
-            <div class="w-search">
-              <span class="ic wi-search" aria-hidden="true"></span>
-              <input class="w-input" type="search" placeholder="Buscar voz" aria-label="Buscar voz" data-voice-search />
-            </div>
-            <div class="w-chips" role="group" aria-label="Filtrar por idioma" data-voice-filters></div>
-          </div>
-          <div class="w-voices" data-voices></div>
-          <div class="w-banner">
-            <span class="ic wi-microphone" aria-hidden="true"></span>
-            <div>
-              <strong>Quer uma voz igual à sua?</strong>
-              <span>Clonar voz só existe no app para computador, que roda tudo na sua máquina.</span>
-            </div>
-            <a class="btn btn-outline btn-sm" href="../#baixar"><span class="ic wi-download"></span>Baixar o app</a>
-          </div>
-        </section>
-
-        <!-- Transcribe -->
-        <section class="w-view" data-page="transcrever" aria-labelledby="t-tr" hidden>
-          <div class="w-top">
-            <div>
-              <h1 id="t-tr">Transcrever</h1>
-              <p>Grave ou envie um áudio e receba o texto.</p>
-            </div>
-            <div class="w-top-actions">
-              <button class="icon-btn w-burger" type="button" aria-label="Abrir menu" data-open-menu><span class="ic wi-menu"></span></button>
-            </div>
-          </div>
-          <div class="w-tr">
-            <div class="w-card w-source">
-              <div class="w-seg2" role="tablist" aria-label="Origem do áudio">
-                <button type="button" role="tab" aria-selected="true" data-src="gravar"><span class="ic wi-microphone"></span>Gravar</button>
-                <button type="button" role="tab" aria-selected="false" data-src="enviar"><span class="ic wi-upload"></span>Enviar arquivo</button>
-              </div>
-              <div data-src-panel="gravar">
-                <div class="w-rec" data-rec>
-                  <button class="w-rec-btn" type="button" aria-label="Começar a gravar" data-rec-btn><span class="ic wi-microphone"></span></button>
-                  <div class="w-rec-time" data-rec-time>0:00</div>
-                  <p data-rec-hint>Aperte para gravar pelo microfone.</p>
-                </div>
-              </div>
-              <div data-src-panel="enviar" hidden>
-                <div class="w-drop">
-                  <span class="ic wi-upload" aria-hidden="true"></span>
-                  <b>Arraste um áudio para cá</b>
-                  <p>MP3, WAV, M4A ou OGG, até 25 MB</p>
-                  <button class="btn btn-outline btn-sm" type="button">Escolher arquivo</button>
-                </div>
-              </div>
-              <div class="w-controls" style="grid-template-columns: 1fr 1fr">
-                <div>
-                  <label class="w-label" for="tr-lang">Idioma do áudio</label>
-                  <div class="w-select-wrap">
-                    <select class="w-select" id="tr-lang">
-                      <option>Detectar sozinho</option>
-                      <option>Português</option>
-                      <option>Inglês</option>
-                      <option>Espanhol</option>
-                    </select>
-                    <span class="ic wi-chevron"></span>
-                  </div>
-                </div>
-                <div>
-                  <label class="w-label" for="tr-refine">Arrumar o texto</label>
-                  <div class="w-select-wrap">
-                    <select class="w-select" id="tr-refine">
-                      <option>Pontuação e erros</option>
-                      <option>Não arrumar</option>
-                      <option>Resumir</option>
+                  <div class="a-model-pill" title="Modelo de voz">Kokoro <small>82M</small></div>
+                  <div class="a-select-wrap">
+                    <select class="a-select" aria-label="Velocidade">
+                      <option>Velocidade normal</option><option>Mais devagar</option><option>Mais rápido</option>
                     </select>
                     <span class="ic wi-chevron"></span>
                   </div>
@@ -239,154 +101,197 @@
               </div>
             </div>
 
-            <div class="w-card w-result">
-              <div class="w-result-head">
-                <h2>Texto</h2>
-                <span class="w-mono">reuniao.m4a · 0:42 · português</span>
+            <div class="a-history">
+              <div class="a-history-head">
+                <span>Suas falas</span>
+                <button class="a-btn ghost sm" type="button"><span class="ic wi-search"></span>Buscar</button>
               </div>
-              <div class="w-transcript">
-                <div class="w-line"><span class="w-mono">0:00</span><span>então pessoal a ideia é a gente fechar o roteiro até sexta</span></div>
-                <div class="w-line"><span class="w-mono">0:06</span><span>e gravar o primeiro episódio na semana que vem né</span></div>
-                <div class="w-line"><span class="w-mono">0:11</span><span>a Marina fica com a abertura e eu faço as perguntas</span></div>
+              <div class="a-gens" data-gens></div>
+              <p class="a-end">Você chegou ao fim</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Vozes: table + inspector, like the app -->
+        <section class="a-view" data-page="vozes" aria-labelledby="t-vozes" hidden>
+          <div class="a-voices">
+            <div class="a-voices-main">
+              <div class="a-head">
+                <h1 class="a-title" id="t-vozes">Vozes</h1>
+                <div class="a-head-actions">
+                  <div class="a-search">
+                    <span class="ic wi-search" aria-hidden="true"></span>
+                    <input class="a-input" type="search" placeholder="Buscar vozes..." aria-label="Buscar vozes" data-voice-search />
+                  </div>
+                  <a class="a-btn" href="../#baixar"><span class="ic wi-microphone"></span>Clonar voz no app</a>
+                </div>
               </div>
-              <div class="w-refine">
-                <div class="w-refine-head"><span class="ic wi-sparkle"></span>Arrumado pela IA</div>
-                Então, pessoal, a ideia é fechar o roteiro até sexta e gravar o primeiro episódio na semana que vem. A Marina fica com a abertura e eu faço as perguntas.
+              <div class="a-filters" role="group" aria-label="Filtrar por idioma" data-voice-filters></div>
+              <table class="a-table">
+                <thead>
+                  <tr>
+                    <th class="a-overline">Nome</th>
+                    <th class="a-overline">Idioma</th>
+                    <th class="a-overline a-hide-sm">Sotaque</th>
+                    <th class="a-overline a-hide-sm">Falas</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody data-voice-rows></tbody>
+              </table>
+            </div>
+
+            <aside class="a-inspector" aria-label="Voz escolhida">
+              <span class="w-avatar c1" data-i-avatar>DO</span>
+              <div class="a-field"><label>Nome</label><div class="val" data-i-name>Dora</div></div>
+              <div class="a-field"><label>Descrição</label><div class="val" data-i-desc>Feminina · Brasil</div></div>
+              <div class="a-field"><label>Idioma</label><div class="val" data-i-lang>Português</div></div>
+              <div class="a-sample">
+                <button class="a-play" type="button" aria-label="Tocar" data-play><span class="ic wi-play"></span></button>
+                <span class="a-mono">Amostra da voz · 0:05</span>
               </div>
-              <div class="w-result-actions">
-                <button class="btn btn-primary btn-sm" type="button" data-toast="Texto copiado"><span class="ic wi-copy"></span>Copiar</button>
-                <button class="btn btn-outline btn-sm" type="button"><span class="ic wi-download"></span>Baixar .txt</button>
-                <button class="btn btn-outline btn-sm" type="button" data-view-link="gerar" data-href="#gerar"><span class="ic wi-wave"></span>Transformar em fala</button>
+              <a class="a-btn primary" href="#gerar" data-use-inspected><span class="ic wi-chat"></span>Gerar fala com esta voz</a>
+              <p class="a-fineprint">Vozes prontas do Kokoro. Para criar uma voz igual à sua, baixe o Tunebox para computador.</p>
+            </aside>
+          </div>
+        </section>
+
+        <!-- Capturas: list + detail, like the app -->
+        <section class="a-view" data-page="capturas" aria-labelledby="t-cap" hidden>
+          <div class="a-cap">
+            <div class="a-cap-list">
+              <h1 class="a-title" id="t-cap">Capturas</h1>
+              <div class="a-search">
+                <span class="ic wi-search" aria-hidden="true"></span>
+                <input class="a-input" type="search" placeholder="Buscar transcrições..." aria-label="Buscar transcrições" />
+              </div>
+              <div data-cap-list></div>
+            </div>
+
+            <div class="a-cap-detail">
+              <div class="a-cap-bar">
+                <span class="a-cap-model">Whisper leve · Qwen3 0.6B</span>
+                <div class="a-head-actions">
+                  <button class="a-btn" type="button"><span class="ic wi-upload"></span>Enviar arquivo</button>
+                  <button class="a-btn primary" type="button" data-rec-btn><span class="ic wi-microphone"></span>Gravar</button>
+                </div>
+              </div>
+              <div class="a-rec-overlay" data-rec>
+                <span class="a-rec-dot"></span>
+                <span>Gravando</span>
+                <span class="a-mono" data-rec-time>0:00</span>
+                <button class="a-btn sm" type="button" data-rec-stop><span class="ic wi-stop"></span>Parar</button>
+              </div>
+
+              <div class="a-cap-meta">
+                <span data-cap-date></span><span>·</span><span>PT</span><span>·</span>
+                <span class="a-chip" data-cap-kind></span>
+              </div>
+              <div class="a-player">
+                <button class="a-play" type="button" aria-label="Tocar" data-play><span class="ic wi-play"></span></button>
+                <div class="a-wave" data-wave="90"></div>
+                <span class="a-mono" data-cap-dur></span>
+              </div>
+
+              <div class="a-text-head">
+                <div class="a-seg" role="tablist" aria-label="Versão do texto">
+                  <button type="button" role="tab" aria-selected="true" data-txt="refinada"><span class="ic wi-sparkle"></span>Refinada</button>
+                  <button type="button" role="tab" aria-selected="false" data-txt="bruta"><span class="ic wi-document"></span>Bruta</button>
+                </div>
+                <span>Refinada com Qwen3 0.6B</span>
+              </div>
+              <div class="a-textbox" data-txt-panel="refinada"><p data-cap-refined></p></div>
+              <div class="a-textbox" data-txt-panel="bruta" hidden><div class="a-raw" data-cap-raw></div></div>
+
+              <div class="a-cap-acts">
+                <a class="a-btn" href="#gerar" data-to-speech><span class="ic wi-volume"></span>Ouvir como Dora</a>
+                <button class="a-btn" type="button" data-toast="Texto copiado"><span class="ic wi-copy"></span>Copiar</button>
+                <button class="a-btn" type="button" data-toast="Texto refinado de novo (exemplo)"><span class="ic wi-sparkle"></span>Refinar de novo</button>
+                <button class="a-btn" type="button"><span class="ic wi-download"></span>Exportar</button>
+                <span class="spacer"></span>
+                <button class="a-btn ghost" type="button"><span class="ic wi-trash"></span>Excluir</button>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- History -->
-        <section class="w-view" data-page="historico" aria-labelledby="t-hist" hidden>
-          <div class="w-top">
-            <div>
-              <h1 id="t-hist">Histórico</h1>
-              <p>Tudo o que você gerou e transcreveu, salvo na sua conta.</p>
+        <!-- Configurações: tabs + rows, like the app -->
+        <section class="a-view" data-page="configuracoes" aria-labelledby="t-cfg" hidden>
+          <div class="a-settings">
+            <h1 class="a-title" id="t-cfg">Configurações</h1>
+            <div class="a-seg" role="tablist" aria-label="Seções">
+              <button type="button" role="tab" aria-selected="true" data-set="conta">Conta</button>
+              <button type="button" role="tab" aria-selected="false" data-set="geral">Geral</button>
+              <button type="button" role="tab" aria-selected="false" data-set="sobre">Sobre</button>
             </div>
-            <div class="w-top-actions">
-              <button class="icon-btn w-burger" type="button" aria-label="Abrir menu" data-open-menu><span class="ic wi-menu"></span></button>
-            </div>
-          </div>
-          <div class="w-filters">
-            <div class="w-seg2 w-hist-tabs" role="tablist" aria-label="Tipo" style="width: 300px; margin-bottom: 0">
-              <button type="button" role="tab" aria-selected="true" data-hist="falas"><span class="ic wi-wave"></span>Falas</button>
-              <button type="button" role="tab" aria-selected="false" data-hist="textos"><span class="ic wi-document"></span>Transcrições</button>
-            </div>
-            <div class="w-search">
-              <span class="ic wi-search" aria-hidden="true"></span>
-              <input class="w-input" type="search" placeholder="Buscar no histórico" aria-label="Buscar no histórico" />
-            </div>
-          </div>
-          <div class="w-card w-tablecard" data-hist-panel="falas">
-            <table class="w-table">
-              <thead><tr><th>Voz</th><th>Texto</th><th class="w-hide-sm">Duração</th><th class="w-hide-sm">Quando</th><th></th></tr></thead>
-              <tbody>
-                <tr><td><span class="w-who"><span class="w-avatar c1">DO</span>Dora</span></td><td><div class="w-clip">Bom dia! Hoje vamos falar sobre como montar o seu primeiro podcast em casa.</div></td><td class="w-hide-sm w-mono">0:07</td><td class="w-hide-sm">Agora</td><td><div class="w-row-actions"><button class="w-round" aria-label="Tocar"><span class="ic wi-play"></span></button><button class="w-round" aria-label="Baixar"><span class="ic wi-download"></span></button><button class="w-round" aria-label="Apagar"><span class="ic wi-trash"></span></button></div></td></tr>
-                <tr><td><span class="w-who"><span class="w-avatar c2">AL</span>Alex</span></td><td><div class="w-clip">Capítulo três. O barco saiu antes do amanhecer, e ninguém olhou para trás.</div></td><td class="w-hide-sm w-mono">0:12</td><td class="w-hide-sm">Há 5 min</td><td><div class="w-row-actions"><button class="w-round" aria-label="Tocar"><span class="ic wi-play"></span></button><button class="w-round" aria-label="Baixar"><span class="ic wi-download"></span></button><button class="w-round" aria-label="Apagar"><span class="ic wi-trash"></span></button></div></td></tr>
-                <tr><td><span class="w-who"><span class="w-avatar c4">HE</span>Heart</span></td><td><div class="w-clip">Good morning! Here is your daily summary.</div></td><td class="w-hide-sm w-mono">0:05</td><td class="w-hide-sm">Ontem</td><td><div class="w-row-actions"><button class="w-round" aria-label="Tocar"><span class="ic wi-play"></span></button><button class="w-round" aria-label="Baixar"><span class="ic wi-download"></span></button><button class="w-round" aria-label="Apagar"><span class="ic wi-trash"></span></button></div></td></tr>
-                <tr><td><span class="w-who"><span class="w-avatar c5">DO</span>Dora</span></td><td><div class="w-clip">Promoção de fim de ano: tudo com até 40% de desconto nesta semana.</div></td><td class="w-hide-sm w-mono">0:09</td><td class="w-hide-sm">3 dez</td><td><div class="w-row-actions"><button class="w-round" aria-label="Tocar"><span class="ic wi-play"></span></button><button class="w-round" aria-label="Baixar"><span class="ic wi-download"></span></button><button class="w-round" aria-label="Apagar"><span class="ic wi-trash"></span></button></div></td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="w-card w-tablecard" data-hist-panel="textos" hidden>
-            <table class="w-table">
-              <thead><tr><th>Arquivo</th><th>Texto</th><th class="w-hide-sm">Duração</th><th class="w-hide-sm">Quando</th><th></th></tr></thead>
-              <tbody>
-                <tr><td><span class="w-who"><span class="w-avatar"><span class="ic wi-document"></span></span>reuniao.m4a</span></td><td><div class="w-clip">Então, pessoal, a ideia é fechar o roteiro até sexta e gravar o primeiro episódio.</div></td><td class="w-hide-sm w-mono">0:42</td><td class="w-hide-sm">Agora</td><td><div class="w-row-actions"><button class="w-round" aria-label="Copiar"><span class="ic wi-copy"></span></button><button class="w-round" aria-label="Baixar"><span class="ic wi-download"></span></button><button class="w-round" aria-label="Apagar"><span class="ic wi-trash"></span></button></div></td></tr>
-                <tr><td><span class="w-who"><span class="w-avatar"><span class="ic wi-microphone"></span></span>Gravação</span></td><td><div class="w-clip">Lembrar de mandar o orçamento para o cliente amanhã cedo.</div></td><td class="w-hide-sm w-mono">0:06</td><td class="w-hide-sm">Ontem</td><td><div class="w-row-actions"><button class="w-round" aria-label="Copiar"><span class="ic wi-copy"></span></button><button class="w-round" aria-label="Baixar"><span class="ic wi-download"></span></button><button class="w-round" aria-label="Apagar"><span class="ic wi-trash"></span></button></div></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+            <div class="a-set-wrap">
+              <div class="a-set-main">
+                <div class="a-set-page" data-set-page="conta">
+                  <div class="a-sec">
+                    <h3>Sua conta</h3>
+                    <p>Suas falas e capturas ficam salvas nela.</p>
+                    <div class="a-rows">
+                      <div class="a-row"><div><b>Nome</b><span>Como aparece no Tunebox Web</span></div><input class="a-input" type="text" value="Romeu" aria-label="Nome" /></div>
+                      <div class="a-row"><div><b>Email</b><span>romeu@exemplo.com · conectado com o Google</span></div><button class="a-btn sm" type="button">Trocar email</button></div>
+                      <div class="a-row"><div><b>Senha</b><span>Para entrar também sem o Google</span></div><button class="a-btn sm" type="button">Criar senha</button></div>
+                      <div class="a-row"><div><b>Sair</b><span>Desconectar deste navegador</span></div><a class="a-btn sm" href="index.html"><span class="ic wi-logout"></span>Sair</a></div>
+                    </div>
+                  </div>
+                  <div class="a-sec">
+                    <h3>Apagar conta</h3>
+                    <p>Apaga sua conta, suas falas e suas capturas. Não dá para desfazer.</p>
+                    <div class="a-rows"><div class="a-row"><div><b>Apagar tudo</b><span>Você vai precisar confirmar</span></div><button class="a-btn sm danger" type="button"><span class="ic wi-trash"></span>Apagar minha conta</button></div></div>
+                  </div>
+                </div>
 
-        <!-- Settings -->
-        <section class="w-view" data-page="configuracoes" aria-labelledby="t-cfg" hidden>
-          <div class="w-top">
-            <div>
-              <h1 id="t-cfg">Configurações</h1>
-              <p>Sua conta e suas preferências.</p>
-            </div>
-            <div class="w-top-actions">
-              <button class="icon-btn w-burger" type="button" aria-label="Abrir menu" data-open-menu><span class="ic wi-menu"></span></button>
-            </div>
-          </div>
-          <div class="w-settings">
-            <section class="w-card w-sec">
-              <h2>Conta</h2>
-              <p>Seus dados de acesso.</p>
-              <div class="w-profile">
-                <span class="w-avatar lg c3">RC</span>
-                <div>
-                  <b>Romeu</b>
-                  <span class="w-pill soft">Conectado com o Google</span>
+                <div class="a-set-page" data-set-page="geral" hidden>
+                  <div class="a-sec">
+                    <h3>Aparência</h3>
+                    <div class="a-rows">
+                      <div class="a-row"><div><b>Tema</b><span>Claro ou escuro</span></div>
+                        <div class="a-select-wrap"><select class="a-select" aria-label="Tema" data-theme-select><option value="light">Claro</option><option value="dark">Escuro</option></select><span class="ic wi-chevron"></span></div></div>
+                      <div class="a-row"><div><b>Idioma</b><span>Textos dos menus e botões</span></div>
+                        <div class="a-select-wrap"><select class="a-select" aria-label="Idioma"><option>Português (Brasil)</option><option>English</option><option>Español</option></select><span class="ic wi-chevron"></span></div></div>
+                    </div>
+                  </div>
+                  <div class="a-sec">
+                    <h3>Geração</h3>
+                    <div class="a-rows">
+                      <div class="a-row"><div><b>Voz padrão</b><span>Já vem escolhida ao abrir</span></div>
+                        <div class="a-select-wrap"><select class="a-select" aria-label="Voz padrão"><option>Dora</option><option>Alex</option><option>Heart</option></select><span class="ic wi-chevron"></span></div></div>
+                      <div class="a-row"><div><b>Arrumar o texto das capturas</b><span>Corrige pontuação e erros com o Qwen3</span></div><input class="a-switch" type="checkbox" checked aria-label="Arrumar o texto das capturas" /></div>
+                    </div>
+                  </div>
+                  <div class="a-sec">
+                    <h3>Modelos</h3>
+                    <p>O Tunebox Web usa três modelos de IA leves.</p>
+                    <div class="a-rows">
+                      <div class="a-model-row"><span class="ic wi-chat"></span><div><b>Kokoro 82M</b><span>Transforma texto em fala com vozes prontas</span></div><span class="a-chip soft">Apache-2.0</span></div>
+                      <div class="a-model-row"><span class="ic wi-disc"></span><div><b>Whisper leve</b><span>Transforma áudio em texto</span></div><span class="a-chip soft">MIT</span></div>
+                      <div class="a-model-row"><span class="ic wi-sparkle"></span><div><b>Qwen3 0.6B</b><span>Arruma a pontuação e os erros do texto</span></div><span class="a-chip soft">Apache-2.0</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="a-set-page" data-set-page="sobre" hidden>
+                  <div class="a-sec">
+                    <h3>Sobre o Tunebox Web</h3>
+                    <p>Uma versão do Tunebox que roda no navegador, com vozes prontas e capturas.</p>
+                    <div class="a-rows">
+                      <div class="a-row"><div><b>App para computador</b><span>Clona vozes, tem mais motores e funciona sem internet</span></div><a class="a-btn sm" href="../#baixar"><span class="ic wi-download"></span>Baixar</a></div>
+                      <div class="a-row"><div><b>Código-fonte</b><span>Tunebox é código aberto</span></div><a class="a-btn sm" href="https://github.com/trapporomeu/tunebox"><span class="ic wi-external"></span>GitHub</a></div>
+                      <div class="a-row"><div><b>Ícones</b><span>Ícones por <a class="w-link" href="https://icons8.com">Icons8</a></span></div></div>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div class="w-setrow">
-                <div><b>Nome</b><span>Como aparece no Tunebox Web</span></div>
-                <div class="w-select-wrap"><input class="w-input" type="text" value="Romeu" aria-label="Nome" /></div>
-              </div>
-              <div class="w-setrow">
-                <div><b>Email</b><span>romeu@exemplo.com</span></div>
-                <button class="btn btn-outline btn-sm" type="button">Trocar email</button>
-              </div>
-              <div class="w-setrow">
-                <div><b>Senha</b><span>Para entrar sem o Google</span></div>
-                <button class="btn btn-outline btn-sm" type="button">Criar senha</button>
-              </div>
-              <div class="w-setrow">
-                <div><b>Sair</b><span>Desconectar deste navegador</span></div>
-                <a class="btn btn-outline btn-sm" href="index.html"><span class="ic wi-logout"></span>Sair</a>
-              </div>
-            </section>
-
-            <section class="w-card w-sec">
-              <h2>Preferências</h2>
-              <p>Como o Tunebox Web aparece e começa.</p>
-              <div class="w-setrow">
-                <div><b>Tema</b><span>Claro, escuro ou igual ao sistema</span></div>
-                <div class="w-select-wrap">
-                  <select class="w-select" aria-label="Tema"><option>Igual ao sistema</option><option>Claro</option><option>Escuro</option></select>
-                  <span class="ic wi-chevron"></span>
-                </div>
-              </div>
-              <div class="w-setrow">
-                <div><b>Idioma do site</b><span>Textos dos menus e botões</span></div>
-                <div class="w-select-wrap">
-                  <select class="w-select" aria-label="Idioma do site"><option>Português (Brasil)</option><option>English</option><option>Español</option></select>
-                  <span class="ic wi-chevron"></span>
-                </div>
-              </div>
-              <div class="w-setrow">
-                <div><b>Voz padrão</b><span>Já vem escolhida ao gerar fala</span></div>
-                <div class="w-select-wrap">
-                  <select class="w-select" aria-label="Voz padrão"><option>Dora (português)</option><option>Alex (português)</option><option>Heart (inglês)</option></select>
-                  <span class="ic wi-chevron"></span>
-                </div>
-              </div>
-            </section>
-
-            <section class="w-card w-sec">
-              <h2>Modelos usados</h2>
-              <p>O Tunebox Web usa três modelos de IA leves.</p>
-              <div class="w-models">
-                <div class="w-model"><span class="ic wi-wave"></span><div><b>Kokoro</b><span>Transforma texto em fala com vozes prontas</span></div><span class="w-pill">82M</span></div>
-                <div class="w-model"><span class="ic wi-document"></span><div><b>Whisper (leve)</b><span>Transforma áudio em texto</span></div><span class="w-pill">OpenAI</span></div>
-                <div class="w-model"><span class="ic wi-sparkle"></span><div><b>Qwen3 0.6B</b><span>Arruma a pontuação e os erros do texto</span></div><span class="w-pill">Alibaba</span></div>
-              </div>
-            </section>
-
-            <section class="w-card w-sec w-danger">
-              <h2>Apagar conta</h2>
-              <p>Apaga sua conta, suas falas e suas transcrições. Não dá para desfazer.</p>
-              <button class="btn w-btn-danger btn-sm" type="button"><span class="ic wi-trash"></span>Apagar minha conta</button>
-            </section>
-            <p class="w-mono">Ícones por <a href="https://icons8.com">Icons8</a></p>
+              <aside class="a-set-aside">
+                <h4>Seus dados</h4>
+                <p>As falas e capturas ficam guardadas na sua conta para você ouvir em qualquer computador.</p>
+                <h4>Quer mais?</h4>
+                <p>Clonar voz, dublagem, histórias e efeitos estão no <a href="../#baixar">app para computador</a>.</p>
+              </aside>
+            </div>
           </div>
         </section>
       </main>
