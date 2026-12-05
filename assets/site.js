@@ -25,6 +25,77 @@
     });
   }
 
+  // Download links point straight at the files of the newest GitHub release,
+  // so a new installer shows up here as soon as it is published.
+  var ASSETS = {
+    windows: [/-setup\.exe$/i, /\.exe$/i, /\.msi$/i],
+    appimage: [/\.AppImage$/],
+    deb: [/\.deb$/],
+  };
+  var pick = function (assets, kind) {
+    var rules = ASSETS[kind] || [];
+    for (var i = 0; i < rules.length; i++) {
+      for (var j = 0; j < assets.length; j++) {
+        if (rules[i].test(assets[j].name)) return assets[j];
+      }
+    }
+    return null;
+  };
+  var applyRelease = function (release) {
+    var assets = (release && release.assets) || [];
+    document.querySelectorAll('[data-asset]').forEach(function (link) {
+      var kind = link.getAttribute('data-asset');
+      if (kind === 'auto') kind = os === 'Linux' ? 'appimage' : os === 'Windows' ? 'windows' : null;
+      var asset = kind && pick(assets, kind);
+      if (asset) {
+        link.href = asset.browser_download_url;
+        link.setAttribute('download', '');
+      } else if (link.getAttribute('data-asset') !== 'auto') {
+        link.addEventListener('click', function (e) {
+          e.preventDefault();
+          var note = document.querySelector('.js-dl-note');
+          if (!note) return;
+          note.textContent = release
+            ? 'Este arquivo ainda não está na versão mais nova.'
+            : 'Ainda não há uma versão publicada. Volte em breve.';
+          note.hidden = false;
+        });
+      }
+    });
+  };
+  if (document.querySelector('[data-asset]') && window.fetch) {
+    var cached = null;
+    try {
+      cached = JSON.parse(sessionStorage.getItem('tunebox-release') || 'null');
+    } catch (e) {}
+    if (cached && Date.now() - cached.at < 10 * 60 * 1000) {
+      applyRelease(cached.release);
+    } else {
+      fetch('https://api.github.com/repos/trapporomeu/tunebox/releases/latest', {
+        headers: { Accept: 'application/vnd.github+json' },
+      })
+        .then(function (res) {
+          if (res.status === 404) return null;
+          if (!res.ok) throw new Error(res.status);
+          return res.json();
+        })
+        .then(function (release) {
+          var slim = release && {
+            assets: release.assets.map(function (a) {
+              return { name: a.name, browser_download_url: a.browser_download_url };
+            }),
+          };
+          try {
+            sessionStorage.setItem('tunebox-release', JSON.stringify({ at: Date.now(), release: slim }));
+          } catch (e) {}
+          applyRelease(slim);
+        })
+        .catch(function () {
+          // GitHub unreachable or rate-limited: links keep their release page.
+        });
+    }
+  }
+
   // Header border once the page scrolls.
   var header = document.querySelector('.site-header');
   var onScroll = function () {
