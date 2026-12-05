@@ -60,6 +60,22 @@
     });
   });
 
+  // A copy button inside a tabbed code box copies the visible example.
+  document.querySelectorAll('[data-copy-visible]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var box = btn.closest('.code');
+      var pre = box && box.querySelector('pre:not([hidden])');
+      if (!pre || !navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.textContent).then(function () {
+        var label = btn.querySelector('span');
+        label.textContent = 'Copiado';
+        setTimeout(function () {
+          label.textContent = 'Copiar';
+        }, 1600);
+      });
+    });
+  });
+
   // Copy buttons copy the text of the <pre> they point at.
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
     btn.addEventListener('click', function () {
