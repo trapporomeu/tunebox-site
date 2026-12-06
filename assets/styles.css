@@ -593,7 +593,7 @@ kbd {
   .header-actions { margin-left: auto; }
   .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .downloads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .split { grid-template-columns: 1fr; gap: 40px; }
+  .split { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .agent-demo { grid-template-columns: 1fr; }
   .agent-demo .arrow { justify-self: center; transform: rotate(90deg); }
 }
@@ -758,7 +758,7 @@ kbd {
 .foot-links a:hover { color: hsl(var(--foreground)); }
 
 @media (max-width: 1060px) {
-  .hero2-grid, .head2, .faq2, .dl-grid, .split-rev, .split-top { grid-template-columns: 1fr; }
+  .hero2-grid, .head2, .faq2, .dl-grid, .split-rev, .split-top { grid-template-columns: minmax(0, 1fr); }
   .faq2 > :first-child { position: static; }
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat-card { grid-row: auto; }
@@ -778,3 +778,30 @@ kbd {
 .dl-note { margin: 6px 0 0; padding: 12px 16px; border-radius: 14px; background: hsl(0 0% 100% / 0.12); font-size: 15px; font-weight: 700; }
 .dl-tip { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 0; font-size: 14px; line-height: 1.5; opacity: 0.85; }
 .dl-tip .ic { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+
+/* ---------- Phones and iPhone ---------- */
+
+/* Keep content clear of the notch and rounded corners (landscape iPhone). */
+.wrap { width: min(100% - 40px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px), var(--max)); }
+.site-header { padding-top: env(safe-area-inset-top, 0px); }
+.foot2 { padding-bottom: env(safe-area-inset-bottom, 0px); }
+a, button, [role="tab"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+.recorder { min-width: 0; }
+.rec-wave { overflow: hidden; }
+@media (max-width: 420px) {
+  .recorder { padding: 16px; }
+  .recorder .seg button { min-width: 0; gap: 6px; padding: 9px 6px; font-size: 13px; white-space: nowrap; }
+}
+@media (max-width: 420px) {
+  .code-head { gap: 4px; padding-left: 10px; }
+  .ctab { padding: 6px 8px; }
+  .copy { padding: 6px 8px; }
+  .copy span:not(.ic) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .persona { padding: 18px; }
+  .persona .seg { display: flex; }
+  .persona .seg button { flex: 1; min-width: 0; justify-content: center; padding: 6px 8px; }
+}
+@media (max-width: 360px) {
+  .recorder .seg button .ic { display: none; }
+}

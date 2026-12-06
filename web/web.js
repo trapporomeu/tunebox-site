@@ -268,11 +268,28 @@ async function startApp() {
     }
     stopPlaying();
     playing = { key, btn, wave };
+    audio.muted = false;
     audio.src = urlFor(key, blob);
     audio.play().catch(() => stopPlaying());
     setPlayBtn(btn, true);
   }
   audio.addEventListener('ended', stopPlaying);
+  // iPhone and iPad only let a page start audio from a tap. Speech is ready
+  // seconds after the tap, so the first tap plays a moment of silence to
+  // unlock the player for the rest of the visit.
+  let unlocked = false;
+  function unlockAudio() {
+    if (unlocked || playing) return;
+    unlocked = true;
+    audio.muted = true;
+    audio.src = urlFor('silence', E.toWav(new Float32Array(2400)));
+    audio.play()
+      .then(() => { if (!playing) audio.pause(); })
+      .catch(() => { unlocked = false; })
+      .finally(() => { if (!playing) audio.muted = false; });
+  }
+  document.addEventListener('touchend', unlockAudio, { passive: true });
+  document.addEventListener('click', unlockAudio);
   audio.addEventListener('timeupdate', () => {
     if (playing && playing.wave && audio.duration) paintWave(playing.wave, audio.currentTime / audio.duration);
   });
@@ -603,6 +620,7 @@ async function startApp() {
       tr.addEventListener('click', (e) => {
         if (e.target.closest('[data-use]')) return useVoice(v);
         inspect(v);
+        openSheet();
       });
       rows.appendChild(tr);
     }
@@ -610,6 +628,24 @@ async function startApp() {
     inspect(inspected);
   }
   vsearch.addEventListener('input', filterRows);
+  // Below 1180 px the voice details open as a panel from the bottom.
+  const sheet = $('[data-inspector]');
+  const sheetBg = $('.a-sheet-backdrop');
+  const narrow = window.matchMedia('(max-width: 1180px)');
+  function openSheet() {
+    if (!narrow.matches) return;
+    sheet.classList.add('is-open');
+    sheetBg.hidden = false;
+  }
+  function closeSheet() {
+    sheet.classList.remove('is-open');
+    sheetBg.hidden = true;
+  }
+  $$('[data-i-close]').forEach((el) => el.addEventListener('click', closeSheet));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+  narrow.addEventListener('change', closeSheet);
+  window.addEventListener('hashchange', closeSheet);
+
   function useVoice(v) {
     selectVoice(v);
     location.hash = '#gerar';
@@ -647,10 +683,15 @@ async function startApp() {
       $('p', b).textContent = c.refined || c.text;
       const [icon, label] = KIND[c.kind];
       $('.tags', b).innerHTML = `<span class="a-chip"><span class="ic ${icon}"></span>${label}</span>${c.refined ? '<span class="a-chip teal"><span class="ic wi-sparkle"></span>Refinada</span>' : ''}`;
-      b.addEventListener('click', () => showCap(c.id));
+      b.addEventListener('click', async () => {
+        await showCap(c.id);
+        // On phones the text sits below the list.
+        if (phone.matches) $('[data-cap-body]').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
       capList.appendChild(b);
     }
   }
+  const phone = window.matchMedia('(max-width: 700px)');
   const capPcm = new Map();
   async function showCap(id) {
     currentCap = caps.find((c) => c.id === id) || caps[0] || null;
