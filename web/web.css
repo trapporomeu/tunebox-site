@@ -385,7 +385,7 @@ body.w-body { font-size: 15px; background: hsl(var(--background)); }
 .a-table tbody tr[hidden] { display: none; }
 .a-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .a-who b { display: block; font-size: 15px; }
-.a-who span { display: block; font-size: 13px; color: hsl(var(--muted-foreground)); }
+.a-who div span { display: block; font-size: 13px; color: hsl(var(--muted-foreground)); }
 .a-inspector {
   height: 100%; overflow-y: auto; padding: 32px 24px; border-left: 1px solid hsl(var(--border));
   border-top-left-radius: 32px; background: hsl(var(--card));
