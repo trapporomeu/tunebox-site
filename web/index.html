@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Tunebox Web sign-in. Icons: Puffy Filled set by Icons8 (https://icons8.com). -->
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
@@ -10,7 +11,7 @@
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="../assets/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../assets/styles.css" />
-    <link rel="stylesheet" href="web.css" />
+    <link rel="stylesheet" href="web.css?v=6" />
     <script>
       (function () {
         var saved = null;
@@ -31,9 +32,9 @@
           <h1>Dê voz ao seu texto, direto no navegador.</h1>
           <p>Escreva, escolha uma voz e ouça. Ou grave um áudio e receba o texto pronto. Sem instalar nada.</p>
           <ul class="w-auth-list">
-            <li><span class="dot"><span class="ic wi-wave"></span></span>Dezenas de vozes prontas, em 8 idiomas</li>
-            <li><span class="dot"><span class="ic wi-document"></span></span>Áudio em texto, com a pontuação arrumada</li>
-            <li><span class="dot"><span class="ic wi-history"></span></span>Tudo salvo na sua conta, em qualquer computador</li>
+            <li><span class="dot"><span class="ic wi-wave"></span></span>41 vozes prontas, em 6 idiomas</li>
+            <li><span class="dot"><span class="ic wi-document"></span></span>Áudio em texto, com a pontuação arrumada pela IA</li>
+            <li><span class="dot"><span class="ic wi-history"></span></span>A IA roda no seu navegador: seus áudios não vão para nenhum servidor</li>
           </ul>
         </div>
         <div class="w-auth-note">
@@ -58,12 +59,13 @@
               <button type="button" role="tab" aria-selected="true" data-go="entrar">Entrar</button>
               <button type="button" role="tab" aria-selected="false" data-go="criar">Criar conta</button>
             </div>
-            <button class="w-google" type="button" data-fake-login>
+            <button class="w-google" type="button" data-google>
               <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
               Entrar com o Google
             </button>
             <div class="w-or">ou com email</div>
-            <form data-fake-login>
+            <form data-signin>
+              <p class="w-form-error" hidden data-error></p>
               <div class="w-field">
                 <label class="w-label" for="in-email">Email</label>
                 <div class="w-input-icon">
@@ -80,7 +82,7 @@
                 </div>
               </div>
               <div class="w-row-between">
-                <label class="w-check"><input type="checkbox" checked /> Manter conectado</label>
+                <label class="w-check"><input type="checkbox" checked data-remember /> Manter conectado</label>
                 <a class="w-link" href="#" data-go="recuperar">Esqueci a senha</a>
               </div>
               <button class="btn btn-primary w-btn-block" type="submit">Entrar</button>
@@ -95,12 +97,13 @@
               <button type="button" role="tab" aria-selected="false" data-go="entrar">Entrar</button>
               <button type="button" role="tab" aria-selected="true" data-go="criar">Criar conta</button>
             </div>
-            <button class="w-google" type="button" data-fake-login>
+            <button class="w-google" type="button" data-google>
               <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
               Criar conta com o Google
             </button>
             <div class="w-or">ou com email</div>
-            <form data-fake-login>
+            <form data-signup>
+              <p class="w-form-error" hidden data-error></p>
               <div class="w-field">
                 <label class="w-label" for="up-name">Nome</label>
                 <div class="w-input-icon">
@@ -123,7 +126,7 @@
                   <button class="w-peek" type="button" aria-label="Mostrar senha" data-peek="up-pass"><span class="ic wi-visible"></span></button>
                 </div>
               </div>
-              <label class="w-check w-terms"><input type="checkbox" required /> Li e aceito os termos de uso e a política de privacidade.</label>
+              <p class="w-terms">Por enquanto a conta fica guardada só neste navegador.</p>
               <button class="btn btn-primary w-btn-block" type="submit">Criar conta</button>
             </form>
           </section>
@@ -131,25 +134,16 @@
           <!-- Password reset -->
           <section data-auth="recuperar" hidden>
             <h2>Recuperar senha</h2>
-            <p>Digite o email da sua conta. Vamos mandar um link para criar uma senha nova.</p>
-            <form data-fake-sent>
-              <div class="w-field">
-                <label class="w-label" for="rc-email">Email</label>
-                <div class="w-input-icon">
-                  <span class="ic wi-email" aria-hidden="true"></span>
-                  <input class="w-input" id="rc-email" type="email" autocomplete="email" placeholder="voce@exemplo.com" required />
-                </div>
-              </div>
-              <button class="btn btn-primary w-btn-block" type="submit">Enviar link</button>
-            </form>
+            <p>Por enquanto as contas ficam guardadas só neste navegador, então ainda não dá para mandar um link por email. Se esqueceu a senha, crie uma conta nova ou entre com o Google.</p>
+            <button class="btn btn-primary w-btn-block" type="button" data-go="criar">Criar conta nova</button>
             <p class="w-auth-foot"><a class="w-link" href="#" data-go="entrar">Voltar para entrar</a></p>
           </section>
 
-          <p class="w-auth-foot">Ao entrar você concorda com os termos de uso. <a class="w-link" href="../">Voltar ao site</a></p>
+          <p class="w-auth-foot"><a class="w-link" href="../">Voltar ao site</a></p>
         </div>
       </main>
     </div>
     <div class="w-toast" role="status" aria-live="polite"></div>
-    <script src="web.js" defer></script>
+    <script type="module" src="web.js?v=6"></script>
   </body>
 </html>

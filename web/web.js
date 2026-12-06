@@ -1,405 +1,921 @@
-// Tunebox Web: layout preview only. Nothing here talks to a server yet;
-// login, generation and transcription are simulated so the screens can be seen.
-(function () {
-  var $ = function (sel, root) { return (root || document).querySelector(sel); };
-  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+// Tunebox Web pages: sign-in (index.html) and the studio (app.html).
+// Accounts and data live in this browser (store.js); the AI runs here too (engine.js).
+import * as store from './store.js';
+import { GOOGLE_CLIENT_ID } from './config.js';
 
-  // Theme (same storage key as the main site).
-  $$('.theme-toggle').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var dark = document.documentElement.getAttribute('data-theme') !== 'dark';
-      if (dark) document.documentElement.setAttribute('data-theme', 'dark');
-      else document.documentElement.removeAttribute('data-theme');
-      try { localStorage.setItem('tunebox-site-theme', dark ? 'dark' : 'light'); } catch (e) {}
-    });
-  });
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-  // Toast.
-  var toastEl = $('.w-toast');
-  var toastTimer;
-  function toast(text) {
-    if (!toastEl) return;
-    toastEl.textContent = text;
-    toastEl.classList.add('is-on');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, 2600);
-  }
-  $$('[data-toast]').forEach(function (el) {
-    el.addEventListener('click', function () { toast(el.getAttribute('data-toast')); });
-  });
+// ---------------------------------------------------------------- theme and toast
+function setTheme(dark) {
+  if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+  else document.documentElement.removeAttribute('data-theme');
+  try { localStorage.setItem('tunebox-site-theme', dark ? 'dark' : 'light'); } catch {}
+  const sel = $('[data-theme-select]');
+  if (sel) sel.value = dark ? 'dark' : 'light';
+}
+const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+$$('.theme-toggle').forEach((b) => b.addEventListener('click', () => setTheme(!isDark())));
 
-  // ---- Login page ----
-  function showAuth(name) {
-    $$('[data-auth]').forEach(function (s) { s.hidden = s.getAttribute('data-auth') !== name; });
-  }
-  $$('[data-go]').forEach(function (el) {
-    el.addEventListener('click', function (e) {
-      e.preventDefault();
-      showAuth(el.getAttribute('data-go'));
-    });
-  });
-  $$('[data-peek]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var input = document.getElementById(btn.getAttribute('data-peek'));
-      var show = input.type === 'password';
-      input.type = show ? 'text' : 'password';
-      btn.setAttribute('aria-label', show ? 'Esconder senha' : 'Mostrar senha');
-      btn.firstElementChild.className = 'ic ' + (show ? 'wi-invisible' : 'wi-visible');
-    });
-  });
-  $$('[data-fake-login]').forEach(function (el) {
-    el.addEventListener(el.tagName === 'FORM' ? 'submit' : 'click', function (e) {
-      e.preventDefault();
-      location.href = 'app.html#gerar';
-    });
-  });
-  $$('[data-fake-sent]').forEach(function (form) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      toast('Link enviado. Confira seu email.');
-      showAuth('entrar');
-    });
-  });
+const toastEl = $('.w-toast');
+let toastTimer;
+function toast(text, ms = 2800) {
+  if (!toastEl) return;
+  toastEl.textContent = text;
+  toastEl.classList.add('is-on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('is-on'), ms);
+}
 
-  // ---- App page ----
-  var app = $('.a-app');
-  if (!app) return;
-
-  // Theme select in Settings mirrors the toggle.
-  var themeSel = $('[data-theme-select]');
-  if (themeSel) {
-    themeSel.value = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-    themeSel.addEventListener('change', function () {
-      var dark = themeSel.value === 'dark';
-      if (dark) document.documentElement.setAttribute('data-theme', 'dark');
-      else document.documentElement.removeAttribute('data-theme');
-      try { localStorage.setItem('tunebox-site-theme', dark ? 'dark' : 'light'); } catch (e) {}
+// ---------------------------------------------------------------- Google sign-in
+function decodeJwt(token) {
+  const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+  return JSON.parse(decodeURIComponent(escape(atob(part))));
+}
+let gisLoaded = null;
+function loadGoogle() {
+  if (!gisLoaded) {
+    gisLoaded = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Não deu para carregar o login do Google.'));
+      document.head.appendChild(s);
     });
   }
+  return gisLoaded;
+}
+async function googleSignIn(onUser) {
+  if (!GOOGLE_CLIENT_ID) {
+    toast('O login com o Google ainda não foi ligado. Por enquanto, use email e senha.', 4200);
+    return;
+  }
+  await loadGoogle();
+  window.google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: async ({ credential }) => {
+      const p = decodeJwt(credential);
+      onUser(await store.signInGoogle({ email: p.email, name: p.name }));
+    },
+  });
+  window.google.accounts.id.prompt();
+}
 
-  // Views by hash.
-  var views = $$('[data-page]');
+// ================================================================ sign-in page
+if ($('.w-auth')) {
+  store.currentUser().then((u) => { if (u) location.replace('app.html#gerar'); });
+
+  const showAuth = (name) => $$('[data-auth]').forEach((s) => { s.hidden = s.getAttribute('data-auth') !== name; });
+  $$('[data-go]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); showAuth(el.getAttribute('data-go')); }));
+  $$('[data-peek]').forEach((btn) => btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.getAttribute('data-peek'));
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.setAttribute('aria-label', show ? 'Esconder senha' : 'Mostrar senha');
+    btn.firstElementChild.className = `ic ${show ? 'wi-invisible' : 'wi-visible'}`;
+  }));
+
+  const go = () => location.replace('app.html#gerar');
+  const handle = (form, action) => form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = $('[data-error]', form);
+    const btn = $('button[type=submit]', form);
+    err.hidden = true;
+    btn.disabled = true;
+    try {
+      await action(form);
+      go();
+    } catch (ex) {
+      err.textContent = ex instanceof store.AuthError ? ex.message : 'Algo deu errado. Tente de novo.';
+      err.hidden = false;
+      if (!(ex instanceof store.AuthError)) console.error(ex);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  const remember = $('[data-remember]');
+  handle($('[data-signin]'), async () => {
+    store.setRemember(!remember || remember.checked);
+    await store.signIn({ email: $('#in-email').value, password: $('#in-pass').value });
+  });
+  handle($('[data-signup]'), async () => {
+    await store.signUp({ name: $('#up-name').value, email: $('#up-email').value, password: $('#up-pass').value });
+  });
+  $$('[data-google]').forEach((b) => b.addEventListener('click', () => googleSignIn(go).catch((e) => toast(e.message))));
+}
+
+// ================================================================ studio
+if ($('.a-app')) startApp();
+
+async function startApp() {
+  const user = await store.currentUser();
+  if (!user) {
+    location.replace('index.html');
+    return;
+  }
+  document.body.classList.add('is-ready');
+  const E = await import('./engine.js');
+  const prefs = user.prefs;
+  const saveUser = () => store.saveUser(user);
+
+  // ------------------------------------------------------------ helpers
+  const initials = (name) => (name.trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2) || '?').toUpperCase();
+  const colorOf = (key) => `c${([...key].reduce((s, c) => s + c.charCodeAt(0), 0) % 5) + 1}`;
+  const avatarFor = (voice) => {
+    const a = document.createElement('span');
+    a.className = `w-avatar ${colorOf(voice.id)}`;
+    a.textContent = voice.name.slice(0, 2).toUpperCase();
+    return a;
+  };
+  const fmtDur = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+  const rtf = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
+  const when = (t) => {
+    const s = (Date.now() - t) / 1000;
+    if (s < 60) return 'agora';
+    if (s < 3600) return rtf.format(-Math.round(s / 60), 'minute');
+    if (s < 86400) return rtf.format(-Math.round(s / 3600), 'hour');
+    if (s < 86400 * 7) return rtf.format(-Math.round(s / 86400), 'day');
+    return new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
+  };
+  const fullDate = (t) => new Date(t).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const download = (blob, name) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  const slug = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 40).replace(/^-|-$/g, '') || 'tunebox';
+  const errorText = (e) => {
+    console.error(e);
+    const m = String(e && e.message || e);
+    if (/fetch|network|Failed to load/i.test(m)) return 'Não deu para baixar o modelo. Confira a internet e tente de novo.';
+    if (/memory|Aborted|OrtRun/i.test(m)) return 'O navegador ficou sem memória. Feche outras abas e tente de novo.';
+    return 'Algo deu errado. Tente de novo.';
+  };
+
+  // ------------------------------------------------------------ dialog
+  const dlg = $('[data-dialog]');
+  function ask({ title, text = '', fields = [], ok = 'Salvar', danger = false, validate }) {
+    $('[data-dialog-title]', dlg).textContent = title;
+    $('[data-dialog-text]', dlg).textContent = text;
+    $('[data-dialog-text]', dlg).hidden = !text;
+    $('[data-dialog-ok]', dlg).textContent = ok;
+    dlg.classList.toggle('is-danger', danger);
+    const box = $('[data-dialog-fields]', dlg);
+    box.innerHTML = '';
+    const inputs = fields.map((f) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'a-field';
+      const label = document.createElement('label');
+      label.textContent = f.label;
+      const input = document.createElement('input');
+      input.className = 'a-input';
+      input.type = f.type || 'text';
+      input.value = f.value || '';
+      input.required = f.required !== false;
+      if (f.minlength) input.minLength = f.minlength;
+      if (f.autocomplete) input.autocomplete = f.autocomplete;
+      label.htmlFor = input.id = `dlg-${Math.random().toString(36).slice(2)}`;
+      wrap.append(label, input);
+      box.appendChild(wrap);
+      return input;
+    });
+    const err = $('[data-dialog-error]', dlg);
+    err.hidden = true;
+    return new Promise((resolve) => {
+      const form = $('form', dlg);
+      const onSubmit = async (e) => {
+        if (e.submitter && e.submitter.value === 'cancel') return;
+        e.preventDefault();
+        const values = inputs.map((i) => i.value);
+        try {
+          if (validate) await validate(values);
+          cleanup();
+          dlg.close();
+          resolve(values);
+        } catch (ex) {
+          err.textContent = ex.message || 'Confira os dados.';
+          err.hidden = false;
+        }
+      };
+      const onClose = () => { cleanup(); resolve(null); };
+      const cleanup = () => {
+        form.removeEventListener('submit', onSubmit);
+        dlg.removeEventListener('close', onClose);
+      };
+      form.addEventListener('submit', onSubmit);
+      dlg.addEventListener('close', onClose);
+      dlg.showModal();
+      (inputs[0] || $('[data-dialog-ok]', dlg)).focus();
+    });
+  }
+
+  // ------------------------------------------------------------ model progress
+  const prog = $('[data-progress]');
+  const TASKS = { voz: 'modelo de voz (Kokoro)', texto: 'modelo de transcrição (Whisper)', ajuste: 'modelo que arruma o texto (Qwen3)' };
+  const active = new Map();
+  E.onProgress(({ task, pct, done }) => {
+    if (done) active.delete(task);
+    else active.set(task, pct);
+    if (!active.size) {
+      prog.hidden = true;
+      return;
+    }
+    const [t, p] = [...active.entries()].at(-1);
+    prog.hidden = false;
+    $('[data-progress-title]', prog).textContent = `Baixando o ${TASKS[t]}`;
+    $('[data-progress-text]', prog).textContent = `${p}% · só na primeira vez, depois fica guardado`;
+    $('[data-progress-bar]', prog).style.width = `${p}%`;
+  });
+  E.hasWebGPU().then((gpu) => { const n = $('[data-gpu-note]'); if (n) n.hidden = gpu; });
+
+  // ------------------------------------------------------------ audio player (one at a time)
+  const audio = new Audio();
+  let playing = null; // { key, btn, wave }
+  const urls = new Map();
+  const urlFor = (key, blob) => {
+    if (!urls.has(key)) urls.set(key, URL.createObjectURL(blob));
+    return urls.get(key);
+  };
+  function setPlayBtn(btn, on) {
+    if (!btn) return;
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-label', on ? 'Pausar' : 'Tocar');
+    btn.firstElementChild.className = `ic ${on ? 'wi-pause' : 'wi-play'}`;
+  }
+  function stopPlaying() {
+    audio.pause();
+    if (playing) {
+      setPlayBtn(playing.btn, false);
+      if (playing.wave) paintWave(playing.wave, 0);
+    }
+    playing = null;
+  }
+  function play(key, blob, btn, wave) {
+    if (playing && playing.key === key) {
+      stopPlaying();
+      return;
+    }
+    stopPlaying();
+    playing = { key, btn, wave };
+    audio.src = urlFor(key, blob);
+    audio.play().catch(() => stopPlaying());
+    setPlayBtn(btn, true);
+  }
+  audio.addEventListener('ended', stopPlaying);
+  audio.addEventListener('timeupdate', () => {
+    if (playing && playing.wave && audio.duration) paintWave(playing.wave, audio.currentTime / audio.duration);
+  });
+
+  function drawWave(el, samples) {
+    const n = Math.max(20, Math.floor(el.clientWidth / 5) || 90);
+    const p = samples ? E.peaks(samples, n) : new Array(n).fill(0.2);
+    el.innerHTML = p.map((v) => `<i style="height:${Math.max(8, Math.round(v * 100))}%"></i>`).join('');
+  }
+  function paintWave(el, frac) {
+    const bars = el.children;
+    const lit = Math.round(bars.length * frac);
+    for (let i = 0; i < bars.length; i++) bars[i].style.background = i < lit ? 'hsl(var(--primary))' : '';
+  }
+
+  // ------------------------------------------------------------ account in the sidebar and settings
+  function renderMe() {
+    $('[data-me-avatar]').textContent = initials(user.name);
+    $('[data-me-name]').textContent = user.name;
+    $('[data-me-email]').textContent = user.email;
+    const nameInput = $('[data-set-name]');
+    if (document.activeElement !== nameInput) nameInput.value = user.name;
+    $('[data-set-email]').textContent = user.google ? `${user.email} · conectado com o Google` : user.email;
+    $('[data-set-pass-desc]').textContent = user.pass ? 'Troque a senha usada para entrar' : 'Crie uma senha para entrar também sem o Google';
+    $('[data-set-pass-btn]').textContent = user.pass ? 'Trocar senha' : 'Criar senha';
+  }
+  renderMe();
+
+  // ------------------------------------------------------------ routing
+  const views = $$('[data-page]');
   function route() {
-    var name = (location.hash || '#gerar').slice(1);
-    if (!views.some(function (v) { return v.getAttribute('data-page') === name; })) name = 'gerar';
-    views.forEach(function (v) { v.hidden = v.getAttribute('data-page') !== name; });
-    $$('.a-item').forEach(function (a) {
+    let name = (location.hash || '#gerar').slice(1);
+    if (!views.some((v) => v.getAttribute('data-page') === name)) name = 'gerar';
+    views.forEach((v) => { v.hidden = v.getAttribute('data-page') !== name; });
+    $$('.a-item').forEach((a) => {
       if (a.getAttribute('data-view') === name) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
     window.scrollTo(0, 0);
+    if (name === 'capturas') requestAnimationFrame(() => showCap(currentCap && currentCap.id));
   }
   window.addEventListener('hashchange', route);
-  route();
 
-  // Fake waveforms.
-  function fillWave(el) {
-    var n = +el.getAttribute('data-wave') || 60;
-    var seed = n * 7 + 3;
-    var html = '';
-    for (var i = 0; i < n; i++) {
-      seed = (seed * 9301 + 49297) % 233280;
-      html += '<i style="height:' + (18 + Math.round((seed / 233280) * 82)) + '%"></i>';
+  // ------------------------------------------------------------ data
+  let gens = await store.listGens(user.id);
+  let caps = await store.listCaps(user.id);
+  let current = E.voiceById(prefs.voice);
+
+  // ------------------------------------------------------------ voice samples
+  const samples = new Map();
+  async function playSample(voice, btn) {
+    const key = `sample:${voice.id}`;
+    if (playing && playing.key === key) {
+      stopPlaying();
+      return;
     }
-    el.innerHTML = html;
-  }
-  $$('[data-wave]').forEach(fillWave);
-
-  function bindPlay(root) {
-    $$('[data-play]', root).forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var on = !btn.classList.contains('is-on');
-        btn.classList.toggle('is-on', on);
-        btn.setAttribute('aria-label', on ? 'Pausar' : 'Tocar');
-        btn.firstElementChild.className = 'ic ' + (on ? 'wi-pause' : 'wi-play');
-        var wave = btn.parentElement.querySelector('.a-wave');
-        if (wave) wave.classList.toggle('is-on', on);
-      });
-    });
-  }
-  bindPlay(document);
-
-  // Kokoro's ready-made voices.
-  var LANGS = { pt: 'Português', en: 'Inglês', es: 'Espanhol', fr: 'Francês', it: 'Italiano', ja: 'Japonês', zh: 'Chinês', hi: 'Hindi' };
-  var VOICES = [
-    ['Dora', 'pt', 'f', 'Brasil', 12], ['Alex', 'pt', 'm', 'Brasil', 6], ['Santa', 'pt', 'm', 'Brasil', 0],
-    ['Heart', 'en', 'f', 'EUA', 3], ['Bella', 'en', 'f', 'EUA', 0], ['Nicole', 'en', 'f', 'EUA', 0], ['Sarah', 'en', 'f', 'EUA', 0], ['Sky', 'en', 'f', 'EUA', 0],
-    ['Adam', 'en', 'm', 'EUA', 0], ['Michael', 'en', 'm', 'EUA', 1], ['Fenrir', 'en', 'm', 'EUA', 0], ['Puck', 'en', 'm', 'EUA', 0],
-    ['Emma', 'en', 'f', 'Reino Unido', 2], ['Isabella', 'en', 'f', 'Reino Unido', 0], ['George', 'en', 'm', 'Reino Unido', 0], ['Lewis', 'en', 'm', 'Reino Unido', 0],
-    ['Dora', 'es', 'f', 'Espanha', 0], ['Alex', 'es', 'm', 'Espanha', 0], ['Santa', 'es', 'm', 'Espanha', 0],
-    ['Siwis', 'fr', 'f', 'França', 1],
-    ['Sara', 'it', 'f', 'Itália', 0], ['Nicola', 'it', 'm', 'Itália', 0],
-    ['Alpha', 'ja', 'f', 'Japão', 0], ['Gongitsune', 'ja', 'f', 'Japão', 0], ['Kumo', 'ja', 'm', 'Japão', 0],
-    ['Xiaobei', 'zh', 'f', 'China', 0], ['Yunjian', 'zh', 'm', 'China', 0],
-    ['Alpha', 'hi', 'f', 'Índia', 0], ['Omega', 'hi', 'm', 'Índia', 0]
-  ].map(function (v, i) {
-    return { id: i, name: v[0], lang: v[1], gender: v[2] === 'f' ? 'Feminina' : 'Masculina', accent: v[3], uses: v[4], color: 'c' + ((i % 5) + 1) };
-  });
-  var FEATURED = [0, 1, 3, 12, 19, 9];
-  var current = VOICES[0];
-
-  function initials(name) { return name.slice(0, 2).toUpperCase(); }
-  function avatar(v) {
-    var a = document.createElement('span');
-    a.className = 'w-avatar ' + v.color;
-    a.textContent = initials(v.name);
-    return a;
+    if (!samples.has(voice.id)) {
+      btn.disabled = true;
+      try {
+        const wav = E.toWav(await E.speak(E.LANGUAGES[voice.lang].sample, voice.id, 1));
+        samples.set(voice.id, wav);
+      } catch (e) {
+        toast(errorText(e));
+        return;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    play(key, samples.get(voice.id), btn);
   }
 
-  // Generate: voice cards.
-  var vgrid = $('[data-voice-grid]');
-  var genText = $('[data-gen-text]');
-  function selectVoice(v) {
+  // ------------------------------------------------------------ Generate: voice cards
+  const vgrid = $('[data-voice-grid]');
+  const genText = $('[data-gen-text]');
+  const langSel = $('[data-gen-lang]');
+  const speedSel = $('[data-gen-speed]');
+
+  for (const [code, l] of Object.entries(E.LANGUAGES)) langSel.add(new Option(l.label, code));
+  speedSel.value = String(prefs.speed || 1);
+  if (![...speedSel.options].some((o) => o.value === speedSel.value)) speedSel.value = '1';
+
+  function selectVoice(v, save = true) {
     current = v;
-    $$('.a-vcard', vgrid).forEach(function (c) { c.classList.toggle('is-selected', +c.getAttribute('data-id') === v.id); });
-    if (genText) genText.placeholder = 'Gerar fala usando ' + v.name + '...';
-    var toSpeech = $('[data-to-speech]');
-    if (toSpeech) toSpeech.lastChild.textContent = 'Ouvir como ' + v.name;
+    langSel.value = v.lang;
+    genText.placeholder = `Gerar fala usando ${v.name}...`;
+    $('[data-to-speech-label]').textContent = `Ouvir como ${v.name}`;
+    renderCards();
+    if (save) {
+      prefs.voice = v.id;
+      saveUser();
+    }
+  }
+  function cardVoices() {
+    const ids = [];
+    const add = (id) => { if (!ids.includes(id) && E.VOICES.some((v) => v.id === id)) ids.push(id); };
+    add(current.id);
+    (prefs.favorites || []).forEach(add);
+    for (const g of gens) { if (ids.length >= 6) break; add(g.voice); }
+    for (const v of E.VOICES.filter((x) => x.lang === current.lang)) { if (ids.length >= 6) break; add(v.id); }
+    for (const id of ['pf_dora', 'pm_alex', 'af_heart', 'bf_emma', 'ef_dora', 'ff_siwis']) { if (ids.length >= 6) break; add(id); }
+    return ids.map(E.voiceById);
+  }
+  function toggleFav(id) {
+    prefs.favorites = prefs.favorites || [];
+    const i = prefs.favorites.indexOf(id);
+    if (i === -1) prefs.favorites.push(id);
+    else prefs.favorites.splice(i, 1);
+    saveUser();
+    renderCards();
+    renderRows();
   }
   function renderCards() {
     vgrid.innerHTML = '';
-    var ids = FEATURED.indexOf(current.id) === -1 ? [current.id].concat(FEATURED.slice(0, 5)) : FEATURED;
-    ids.forEach(function (id) {
-      var v = VOICES[id];
-      var card = document.createElement('div');
-      card.className = 'a-vcard';
+    for (const v of cardVoices()) {
+      const card = document.createElement('div');
+      card.className = `a-vcard${v.id === current.id ? ' is-selected' : ''}`;
       card.setAttribute('role', 'button');
       card.setAttribute('tabindex', '0');
-      card.setAttribute('data-id', v.id);
+      card.setAttribute('aria-label', `Usar a voz ${v.name}`);
       card.innerHTML =
         '<span class="a-check"><span class="ic wi-check"></span></span><b></b><span class="desc"></span>' +
         '<span class="tags"><span class="a-chip soft"></span><span class="a-chip">Kokoro</span></span>' +
-        '<span class="acts"><button class="a-icon-btn" type="button" aria-label="Ouvir amostra"><span class="ic wi-play"></span></button>' +
-        '<button class="a-icon-btn" type="button" aria-label="Favoritar" aria-pressed="false" data-fav><span class="ic wi-star"></span></button></span>';
-      card.insertBefore(avatar(v), card.children[1]);
+        '<span class="acts"><button class="a-icon-btn" type="button" aria-label="Ouvir amostra" data-sample><span class="ic wi-play"></span></button>' +
+        '<button class="a-icon-btn" type="button" aria-label="Favoritar" data-fav><span class="ic wi-star"></span></button></span>';
+      card.insertBefore(avatarFor(v), card.children[1]);
       $('b', card).textContent = v.name;
-      $('.desc', card).textContent = v.gender + ' · ' + v.accent;
-      $('.a-chip.soft', card).textContent = v.lang.toUpperCase();
-      card.addEventListener('click', function (e) {
-        var fav = e.target.closest('[data-fav]');
-        if (fav) { fav.setAttribute('aria-pressed', fav.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); return; }
-        if (e.target.closest('button')) { toast('Tocando amostra de ' + v.name + ' (exemplo)'); return; }
-        selectVoice(v);
+      $('.desc', card).textContent = `${v.gender} · ${E.LANGUAGES[v.lang].label}`;
+      $('.a-chip.soft', card).textContent = E.LANGUAGES[v.lang].short;
+      $('[data-fav]', card).setAttribute('aria-pressed', String((prefs.favorites || []).includes(v.id)));
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('[data-fav]')) return toggleFav(v.id);
+        const s = e.target.closest('[data-sample]');
+        if (s) return playSample(v, s);
+        if (v.id !== current.id) selectVoice(v);
       });
-      card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectVoice(v); } });
+      card.addEventListener('keydown', (e) => {
+        if (e.target === card && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          selectVoice(v);
+        }
+      });
       vgrid.appendChild(card);
-    });
-    selectVoice(current);
+    }
   }
-  if (vgrid) renderCards();
+  langSel.addEventListener('change', () => {
+    if (current.lang === langSel.value) return;
+    const fav = (prefs.favorites || []).map(E.voiceById).find((v) => v.lang === langSel.value);
+    selectVoice(fav || E.VOICES.find((v) => v.lang === langSel.value));
+  });
+  speedSel.addEventListener('change', () => {
+    prefs.speed = Number(speedSel.value);
+    saveUser();
+  });
 
-  // Generate: list of generations on the right.
-  var gens = $('[data-gens]');
-  function addGen(v, text, when, secs, atTop) {
-    var item = document.createElement('article');
-    item.className = 'a-genitem';
+  // ------------------------------------------------------------ Generate: list of speech
+  const gensEl = $('[data-gens]');
+  const gensSearch = $('[data-gens-search]');
+  $('[data-gens-search-btn]').addEventListener('click', () => {
+    const wrap = $('[data-gens-search-wrap]');
+    wrap.hidden = !wrap.hidden;
+    if (!wrap.hidden) gensSearch.focus();
+    else { gensSearch.value = ''; renderGens(); }
+  });
+  gensSearch.addEventListener('input', () => renderGens());
+
+  function genItem(g, isNew) {
+    const v = E.voiceById(g.voice);
+    const item = document.createElement('article');
+    item.className = `a-genitem${isNew ? ' is-new' : ''}`;
     item.innerHTML =
-      '<button class="a-play" type="button" aria-label="Tocar" data-play><span class="ic wi-play"></span></button>' +
-      '<div class="a-gen-meta"><b></b><span class="lang"></span><span class="when"></span><span class="a-mono"></span></div>' +
+      '<button class="a-play" type="button" aria-label="Tocar"><span class="ic wi-play"></span></button>' +
+      '<div class="a-gen-meta"><b></b><span class="l1"></span><span class="l2"></span><span class="a-mono"></span></div>' +
       '<div class="a-bubble"></div>' +
-      '<div class="a-gen-acts"><button class="a-icon-btn" type="button" aria-label="Favoritar" aria-pressed="false" data-fav><span class="ic wi-star"></span></button>' +
-      '<button class="a-icon-btn" type="button" aria-label="Baixar"><span class="ic wi-download"></span></button>' +
-      '<button class="a-icon-btn" type="button" aria-label="Mais opções"><span class="ic wi-more"></span></button></div>';
+      '<div class="a-gen-acts"><button class="a-icon-btn" type="button" aria-label="Favoritar" data-fav><span class="ic wi-star"></span></button>' +
+      '<button class="a-icon-btn" type="button" aria-label="Baixar áudio" data-dl><span class="ic wi-download"></span></button>' +
+      '<button class="a-icon-btn" type="button" aria-label="Apagar" data-del><span class="ic wi-trash"></span></button></div>';
     $('b', item).textContent = v.name;
-    $('.lang', item).textContent = v.lang.toUpperCase() + '  Kokoro';
-    $('.lang', item).style.display = 'block';
-    $('.when', item).textContent = when;
-    $('.when', item).style.display = 'block';
-    $('.a-mono', item).textContent = secs + 's · gerado em 2s';
-    $('.a-bubble', item).textContent = text;
-    $('[data-fav]', item).addEventListener('click', function (e) {
-      var b = e.currentTarget;
-      b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    $('.l1', item).textContent = `${E.LANGUAGES[v.lang].short}  Kokoro`;
+    $('.l2', item).textContent = when(g.createdAt);
+    $('.l1', item).style.display = $('.l2', item).style.display = 'block';
+    $('.a-mono', item).textContent = `${g.duration.toFixed(1)}s · gerado em ${(g.took / 1000).toFixed(1)}s`;
+    $('.a-bubble', item).textContent = g.text;
+    $('.a-bubble', item).title = g.text;
+    const fav = $('[data-fav]', item);
+    fav.setAttribute('aria-pressed', String(!!g.fav));
+    const playBtn = $('.a-play', item);
+    if (playing && playing.key === g.id) {
+      playing.btn = playBtn;
+      setPlayBtn(playBtn, true);
+    }
+    playBtn.addEventListener('click', () => play(g.id, g.audio, playBtn));
+    fav.addEventListener('click', async () => {
+      g.fav = !g.fav;
+      fav.setAttribute('aria-pressed', String(g.fav));
+      await store.updateItem('gens', g);
     });
-    bindPlay(item);
-    if (atTop) gens.insertBefore(item, gens.firstChild); else gens.appendChild(item);
+    $('[data-dl]', item).addEventListener('click', () => download(g.audio, `${slug(g.text)}.wav`));
+    $('[data-del]', item).addEventListener('click', async () => {
+      const ok = await ask({ title: 'Apagar esta fala?', text: 'O áudio sai do seu histórico. Não dá para desfazer.', ok: 'Apagar', danger: true });
+      if (!ok) return;
+      if (playing && playing.key === g.id) stopPlaying();
+      await store.deleteItem('gens', g.id);
+      gens = gens.filter((x) => x.id !== g.id);
+      renderGens();
+      renderRows();
+    });
+    return item;
   }
-  if (gens) {
-    addGen(VOICES[0], 'Olá! Este é o Tunebox Web. Escreva um texto e ele vira fala em poucos segundos.', 'agora', '6.1');
-    addGen(VOICES[1], 'Capítulo 3: a travessia. O barco saiu antes do amanhecer.', 'há 5 minutos', '8.4');
-    addGen(VOICES[0], 'Bem-vindos ao episódio de hoje. Vamos falar de como gravar em casa.', 'há 1 hora', '9.8');
-    addGen(VOICES[3], 'Good morning! Here is your daily summary.', 'ontem', '4.1');
+  function renderGens(newId) {
+    const q = gensSearch.value.trim().toLowerCase();
+    const list = q ? gens.filter((g) => g.text.toLowerCase().includes(q) || E.voiceById(g.voice).name.toLowerCase().includes(q)) : gens;
+    gensEl.innerHTML = '';
+    list.forEach((g) => gensEl.appendChild(genItem(g, g.id === newId)));
+    $('[data-gens-count]').textContent = gens.length === 1 ? '1 fala' : `${gens.length} falas`;
+    $('[data-gens-end]').textContent = !gens.length
+      ? 'Suas falas aparecem aqui. Escreva um texto embaixo e aperte a seta.'
+      : !list.length ? 'Nada encontrado.' : 'Você chegou ao fim';
   }
-  var gen = $('[data-fake-generate]');
-  if (gen && genText) {
-    var grow = function () { genText.style.height = 'auto'; genText.style.height = Math.min(genText.scrollHeight, 160) + 'px'; };
-    genText.addEventListener('input', grow);
-    gen.addEventListener('click', function () {
-      var text = genText.value.trim();
-      if (!text) { genText.focus(); toast('Escreva um texto primeiro'); return; }
-      addGen(current, text, 'agora', (Math.max(2, text.length / 14)).toFixed(1), true);
+
+  const send = $('[data-fake-generate]');
+  let generating = false;
+  async function generate() {
+    const text = genText.value.trim();
+    if (!text) {
+      genText.focus();
+      toast('Escreva um texto primeiro');
+      return;
+    }
+    if (generating) return;
+    generating = true;
+    send.disabled = true;
+    send.classList.add('is-busy');
+    const voice = current;
+    const speed = Number(speedSel.value);
+    try {
+      const t0 = performance.now();
+      const samplesOut = await E.speak(text, voice.id, speed);
+      const took = performance.now() - t0;
+      if (!samplesOut.length) throw new Error('empty');
+      const g = await store.addGen(user.id, {
+        voice: voice.id, text, speed, duration: samplesOut.length / E.SAMPLE_RATE, took, audio: E.toWav(samplesOut),
+      });
+      gens.unshift(g);
       genText.value = '';
       grow();
-      toast('Fala pronta (exemplo)');
-    });
+      renderGens(g.id);
+      renderRows();
+      play(g.id, g.audio, $('.a-play', gensEl.firstElementChild));
+      const hist = $('.a-history');
+      if (hist && getComputedStyle(hist).display !== 'none' && hist.scrollHeight > hist.clientHeight) hist.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) {
+      toast(e.message === 'empty' ? 'Não deu para ler esse texto. Tente com outras palavras.' : errorText(e), 4000);
+    } finally {
+      generating = false;
+      send.disabled = false;
+      send.classList.remove('is-busy');
+    }
   }
+  const grow = () => {
+    genText.style.height = 'auto';
+    genText.style.height = `${Math.min(genText.scrollHeight, 160)}px`;
+  };
+  genText.addEventListener('input', grow);
+  genText.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      generate();
+    }
+  });
+  send.addEventListener('click', generate);
 
-  // Voices: table, language filters and inspector.
-  var rows = $('[data-voice-rows]');
-  var filters = $('[data-voice-filters]');
-  var search = $('[data-voice-search]');
-  var inspected = VOICES[0];
+  // ------------------------------------------------------------ Voices
+  const rows = $('[data-voice-rows]');
+  const filters = $('[data-voice-filters]');
+  const vsearch = $('[data-voice-search]');
+  let activeLang = 'all';
+  let inspected = current;
   function inspect(v) {
     inspected = v;
-    $$('tr', rows).forEach(function (r) { r.classList.toggle('is-selected', +r.getAttribute('data-id') === v.id); });
-    var av = $('[data-i-avatar]');
-    if (av) { av.className = 'w-avatar ' + v.color; av.textContent = initials(v.name); }
-    var set = function (sel, text) { var el = $(sel); if (el) el.textContent = text; };
-    set('[data-i-name]', v.name);
-    set('[data-i-desc]', v.gender + ' · ' + v.accent);
-    set('[data-i-lang]', LANGS[v.lang]);
+    $$('tr', rows).forEach((r) => r.classList.toggle('is-selected', r.getAttribute('data-id') === v.id));
+    const av = $('[data-i-avatar]');
+    av.className = `w-avatar ${colorOf(v.id)}`;
+    av.textContent = v.name.slice(0, 2).toUpperCase();
+    $('[data-i-name]').textContent = v.name;
+    $('[data-i-desc]').textContent = v.gender;
+    $('[data-i-lang]').textContent = E.LANGUAGES[v.lang].label;
+    const b = $('[data-i-play]');
+    if (!(playing && playing.key === `sample:${v.id}`)) setPlayBtn(b, false);
   }
-  if (rows && filters) {
-    var activeLang = 'all';
-    var applyFilter = function () {
-      var q = search ? search.value.trim().toLowerCase() : '';
-      $$('tr', rows).forEach(function (r) {
-        var v = VOICES[+r.getAttribute('data-id')];
-        r.hidden = !((activeLang === 'all' || v.lang === activeLang) && (!q || v.name.toLowerCase().indexOf(q) !== -1));
-      });
-    };
-    [['all', 'Todas']].concat(Object.keys(LANGS).map(function (k) { return [k, LANGS[k]]; })).forEach(function (c) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'a-filter';
-      b.textContent = c[1];
-      b.setAttribute('aria-pressed', c[0] === 'all' ? 'true' : 'false');
-      b.addEventListener('click', function () {
-        activeLang = c[0];
-        $$('.a-filter', filters).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        applyFilter();
-      });
-      filters.appendChild(b);
+  [['all', 'Todas'], ['fav', 'Favoritas'], ...Object.entries(E.LANGUAGES).map(([k, l]) => [k, l.label])].forEach(([k, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'a-filter';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', String(k === 'all'));
+    b.addEventListener('click', () => {
+      activeLang = k;
+      $$('.a-filter', filters).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      filterRows();
     });
-    VOICES.forEach(function (v) {
-      var tr = document.createElement('tr');
+    filters.appendChild(b);
+  });
+  function filterRows() {
+    const q = vsearch.value.trim().toLowerCase();
+    $$('tr', rows).forEach((r) => {
+      const v = E.voiceById(r.getAttribute('data-id'));
+      const okLang = activeLang === 'all' || (activeLang === 'fav' ? (prefs.favorites || []).includes(v.id) : v.lang === activeLang);
+      r.hidden = !(okLang && (!q || v.name.toLowerCase().includes(q)));
+    });
+  }
+  function renderRows() {
+    const counts = {};
+    gens.forEach((g) => { counts[g.voice] = (counts[g.voice] || 0) + 1; });
+    rows.innerHTML = '';
+    for (const v of E.VOICES) {
+      const tr = document.createElement('tr');
       tr.setAttribute('data-id', v.id);
       tr.innerHTML =
         '<td><div class="a-who"><div><b></b><span></span></div></div></td><td class="lang"></td>' +
         '<td class="a-hide-sm accent"></td><td class="a-hide-sm a-mono uses"></td>' +
         '<td><button class="a-btn sm" type="button" data-use>Usar</button></td>';
-      $('.a-who', tr).insertBefore(avatar(v), $('.a-who', tr).firstChild);
-      $('b', tr).textContent = v.name;
+      $('.a-who', tr).insertBefore(avatarFor(v), $('.a-who', tr).firstChild);
+      $('b', tr).textContent = v.name + ((prefs.favorites || []).includes(v.id) ? ' ★' : '');
       $('.a-who div span', tr).textContent = v.gender;
-      $('.lang', tr).textContent = v.lang.toUpperCase();
-      $('.accent', tr).textContent = v.accent;
-      $('.uses', tr).textContent = v.uses;
-      tr.addEventListener('click', function (e) {
-        if (e.target.closest('[data-use]')) { useVoice(v); return; }
+      $('.lang', tr).textContent = E.LANGUAGES[v.lang].short;
+      $('.accent', tr).textContent = E.LANGUAGES[v.lang].label;
+      $('.uses', tr).textContent = counts[v.id] || 0;
+      tr.addEventListener('click', (e) => {
+        if (e.target.closest('[data-use]')) return useVoice(v);
         inspect(v);
       });
       rows.appendChild(tr);
-    });
-    if (search) search.addEventListener('input', applyFilter);
-    inspect(VOICES[0]);
+    }
+    filterRows();
+    inspect(inspected);
   }
+  vsearch.addEventListener('input', filterRows);
   function useVoice(v) {
-    current = v;
-    if (vgrid) renderCards();
+    selectVoice(v);
     location.hash = '#gerar';
-    toast('Voz ' + v.name + ' escolhida');
+    toast(`Voz ${v.name} escolhida`);
   }
-  var useInspected = $('[data-use-inspected]');
-  if (useInspected) useInspected.addEventListener('click', function (e) { e.preventDefault(); useVoice(inspected); });
+  $('[data-use-inspected]').addEventListener('click', (e) => { e.preventDefault(); useVoice(inspected); });
+  $('[data-i-play]').addEventListener('click', (e) => playSample(inspected, e.currentTarget));
 
-  // Captures: list + detail.
-  var CAPS = [
-    { when: 'agora', date: '5 de dez., 19:40', dur: '0:06', kind: 'Gravação', icon: 'wi-microphone', refined: true,
-      text: 'Lembrar de mandar o orçamento para a Ana amanhã cedo.',
-      raw: [['0:00', 'lembrar de mandar o orçamento pra ana amanhã cedo']] },
-    { when: 'há 2 horas', date: '5 de dez., 17:12', dur: '0:48', kind: 'Gravação', icon: 'wi-microphone', refined: true,
-      text: 'Ideia para o vídeo novo: começar mostrando o estúdio e depois explicar como gravo as vozes.',
-      raw: [['0:00', 'ideia pro vídeo novo começar mostrando o estúdio'], ['0:21', 'e depois explicar como eu gravo as vozes']] },
-    { when: 'ontem', date: '4 de dez., 10:03', dur: '2:05', kind: 'Arquivo', icon: 'wi-file', refined: false,
-      text: 'Entrevista com o produtor sobre o disco novo. Ele conta que gravou tudo em casa, em três semanas.',
-      raw: [['0:00', 'entrevista com o produtor sobre o disco novo'], ['0:09', 'ele conta que gravou tudo em casa'], ['0:15', 'em três semanas']] }
-  ];
-  var capList = $('[data-cap-list]');
-  var capIndex = 0;
-  function showCap(i) {
-    capIndex = i;
-    var c = CAPS[i];
-    $$('.a-capitem', capList).forEach(function (b, j) { b.classList.toggle('is-selected', j === i); });
-    $('[data-cap-date]').textContent = c.date;
-    $('[data-cap-dur]').textContent = c.dur;
-    $('[data-cap-kind]').innerHTML = '<span class="ic ' + c.icon + '"></span>';
-    $('[data-cap-kind]').appendChild(document.createTextNode(c.kind));
-    $('[data-cap-refined]').textContent = c.text;
-    var raw = $('[data-cap-raw]');
-    raw.innerHTML = '';
-    c.raw.forEach(function (r) {
-      var t = document.createElement('span'); t.className = 'a-mono'; t.textContent = r[0];
-      var s = document.createElement('span'); s.textContent = r[1];
-      raw.appendChild(t); raw.appendChild(s);
-    });
-  }
+  // ------------------------------------------------------------ Captures
+  const capList = $('[data-cap-list]');
+  const capSearch = $('[data-cap-search]');
+  const capWave = $('.a-cap-detail .a-wave');
+  let currentCap = caps[0] || null;
+  let capTab = 'refinada';
+  const KIND = { rec: ['wi-microphone', 'Gravação'], file: ['wi-file', 'Arquivo'] };
+
   function renderCaps() {
+    const q = capSearch.value.trim().toLowerCase();
+    const list = q ? caps.filter((c) => (c.refined || c.text).toLowerCase().includes(q) || c.text.toLowerCase().includes(q)) : caps;
     capList.innerHTML = '';
-    CAPS.forEach(function (c, i) {
-      var b = document.createElement('button');
+    if (!list.length) {
+      const p = document.createElement('p');
+      p.className = 'a-note';
+      p.style.padding = '16px 8px';
+      p.textContent = caps.length ? 'Nada encontrado.' : 'Suas transcrições aparecem aqui.';
+      capList.appendChild(p);
+    }
+    for (const c of list) {
+      const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'a-capitem';
+      b.className = `a-capitem${currentCap && c.id === currentCap.id ? ' is-selected' : ''}`;
       b.innerHTML = '<span class="top"><span class="when"></span><span class="dur"></span></span><p></p><span class="tags"></span>';
-      $('.when', b).textContent = c.when;
-      $('.dur', b).textContent = c.dur;
-      $('p', b).textContent = c.text;
-      $('.tags', b).innerHTML = '<span class="a-chip"><span class="ic ' + c.icon + '"></span>' + c.kind + '</span>' +
-        (c.refined ? '<span class="a-chip teal"><span class="ic wi-sparkle"></span>Refinada</span>' : '');
-      b.addEventListener('click', function () { showCap(i); });
+      $('.when', b).textContent = when(c.createdAt);
+      $('.dur', b).textContent = fmtDur(c.duration);
+      $('p', b).textContent = c.refined || c.text;
+      const [icon, label] = KIND[c.kind];
+      $('.tags', b).innerHTML = `<span class="a-chip"><span class="ic ${icon}"></span>${label}</span>${c.refined ? '<span class="a-chip teal"><span class="ic wi-sparkle"></span>Refinada</span>' : ''}`;
+      b.addEventListener('click', () => showCap(c.id));
       capList.appendChild(b);
-    });
-    showCap(capIndex);
+    }
   }
-  if (capList) renderCaps();
+  const capPcm = new Map();
+  async function showCap(id) {
+    currentCap = caps.find((c) => c.id === id) || caps[0] || null;
+    renderCaps();
+    $('[data-cap-empty]').hidden = !!currentCap;
+    $('[data-cap-body]').hidden = !currentCap;
+    if (!currentCap) return;
+    const c = currentCap;
+    $('[data-cap-date]').textContent = c.name ? `${fullDate(c.createdAt)} · ${c.name}` : fullDate(c.createdAt);
+    const [icon, label] = KIND[c.kind];
+    $('[data-cap-kind]').innerHTML = `<span class="ic ${icon}"></span>`;
+    $('[data-cap-kind]').append(label);
+    $('[data-cap-dur]').textContent = fmtDur(c.duration);
+    const has = !!c.refined;
+    if (!has && capTab === 'refinada') capTab = 'bruta';
+    $$('[data-txt]').forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute('data-txt') === capTab)));
+    $$('[data-txt-panel]').forEach((p) => { p.hidden = p.getAttribute('data-txt-panel') !== capTab; });
+    $('[data-cap-refined-note]').textContent = has ? 'Refinada com Qwen3 0.6B' : 'Ainda não refinada';
+    $('[data-cap-refined]').textContent = c.refined || 'Aperte "Refinar de novo" para arrumar a pontuação com a IA.';
+    const raw = $('[data-cap-raw]');
+    raw.innerHTML = '';
+    for (const ch of c.chunks) {
+      const t = document.createElement('span');
+      t.className = 'a-mono';
+      t.textContent = fmtDur(ch.start);
+      const s = document.createElement('span');
+      s.textContent = ch.text;
+      raw.append(t, s);
+    }
+    const playBtn = $('[data-cap-play]');
+    setPlayBtn(playBtn, !!(playing && playing.key === c.id));
+    if (playing && playing.key === c.id) { playing.btn = playBtn; playing.wave = capWave; }
+    if (!capPcm.has(c.id)) {
+      drawWave(capWave, null);
+      capPcm.set(c.id, E.decodeTo16k(c.audio).then((r) => r.samples).catch(() => null));
+    }
+    const pcm = await capPcm.get(c.id);
+    if (currentCap === c) drawWave(capWave, pcm);
+  }
+  capSearch.addEventListener('input', renderCaps);
+  $('[data-cap-play]').addEventListener('click', (e) => currentCap && play(currentCap.id, currentCap.audio, e.currentTarget, capWave));
+  $$('[data-txt]').forEach((b) => b.addEventListener('click', () => {
+    capTab = b.getAttribute('data-txt');
+    showCap(currentCap && currentCap.id);
+  }));
+  const capText = (c) => (capTab === 'refinada' && c.refined) || c.text;
+  $('[data-cap-copy]').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(capText(currentCap));
+      toast('Texto copiado');
+    } catch {
+      toast('Não deu para copiar. Selecione o texto e copie.');
+    }
+  });
+  $('[data-cap-export]').addEventListener('click', () => {
+    download(new Blob([capText(currentCap)], { type: 'text/plain;charset=utf-8' }), `${slug(capText(currentCap))}.txt`);
+  });
+  $('[data-cap-delete]').addEventListener('click', async () => {
+    const ok = await ask({ title: 'Excluir esta captura?', text: 'O áudio e o texto saem do seu histórico. Não dá para desfazer.', ok: 'Excluir', danger: true });
+    if (!ok) return;
+    const c = currentCap;
+    if (playing && playing.key === c.id) stopPlaying();
+    await store.deleteItem('caps', c.id);
+    caps = caps.filter((x) => x.id !== c.id);
+    capPcm.delete(c.id);
+    showCap(caps[0] && caps[0].id);
+  });
+  $('[data-to-speech]').addEventListener('click', () => {
+    if (!currentCap) return;
+    genText.value = capText(currentCap);
+    grow();
+    setTimeout(() => genText.focus(), 50);
+  });
 
-  var toSpeech = $('[data-to-speech]');
-  if (toSpeech) {
-    toSpeech.addEventListener('click', function () {
-      if (genText) genText.value = CAPS[capIndex].text;
-    });
+  // Busy line in the captures detail
+  let busy = false;
+  const busyEl = $('[data-cap-busy]');
+  function setBusy(text) {
+    busy = !!text;
+    busyEl.hidden = !text;
+    if (text) $('[data-cap-busy-text]').textContent = text;
+    $$('[data-rec-btn], [data-upload-btn], [data-cap-refine]').forEach((b) => { b.disabled = busy; });
   }
 
-  // Segmented tabs: [data-txt] (Captures) and [data-set] (Settings).
-  function tabs(attr, panelAttr) {
-    var btns = $$('[' + attr + ']');
-    btns.forEach(function (b) {
-      b.addEventListener('click', function () {
-        var name = b.getAttribute(attr);
-        btns.forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
-        $$('[' + panelAttr + ']').forEach(function (p) { p.hidden = p.getAttribute(panelAttr) !== name; });
-      });
-    });
+  async function refineCap(c) {
+    setBusy('Arrumando o texto com a IA...');
+    try {
+      c.refined = await E.refine(c.text);
+      await store.updateItem('caps', c);
+      capTab = 'refinada';
+    } catch (e) {
+      toast(errorText(e), 4000);
+    } finally {
+      setBusy(null);
+    }
   }
-  tabs('data-txt', 'data-txt-panel');
-  tabs('data-set', 'data-set-page');
+  $('[data-cap-refine]').addEventListener('click', async () => {
+    if (!currentCap || busy) return;
+    await refineCap(currentCap);
+    showCap(currentCap.id);
+  });
 
-  // Simulated recording: adds a new capture when stopped.
-  var rec = $('[data-rec]');
-  var recBtn = $('[data-rec-btn]');
-  if (rec && recBtn) {
-    var recTime = $('[data-rec-time]');
-    var timer = null;
-    var secs = 0;
-    recBtn.addEventListener('click', function () {
-      if (timer) return;
-      secs = 0;
-      recTime.textContent = '0:00';
-      rec.classList.add('is-on');
-      timer = setInterval(function () {
-        secs++;
-        recTime.textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
-      }, 1000);
-    });
-    $('[data-rec-stop]').addEventListener('click', function () {
-      clearInterval(timer);
-      timer = null;
-      rec.classList.remove('is-on');
-      var dur = Math.floor(secs / 60) + ':' + String(Math.max(secs, 1) % 60).padStart(2, '0');
-      CAPS.unshift({ when: 'agora', date: 'agora', dur: dur, kind: 'Gravação', icon: 'wi-microphone', refined: true,
-        text: 'Exemplo de texto transcrito da sua gravação.', raw: [['0:00', 'exemplo de texto transcrito da sua gravação']] });
-      capIndex = 0;
-      renderCaps();
-      toast('Gravação transcrita (exemplo)');
-    });
+  // Whisper in the browser cannot detect the language, so the person picks it.
+  const capLangSel = $('[data-cap-lang-select]');
+  capLangSel.value = user.prefs.capLang || 'pt';
+  capLangSel.addEventListener('change', () => { user.prefs.capLang = capLangSel.value; saveUser(); });
+
+  async function processAudio(blob, kind, name) {
+    setBusy('Lendo o áudio...');
+    try {
+      const { samples: pcm, duration } = await E.decodeTo16k(blob);
+      if (duration < 0.3) throw new Error('short');
+      setBusy('Transcrevendo...');
+      const lang = capLangSel.value;
+      const { text, chunks } = await E.transcribe(pcm, lang);
+      if (!text) throw new Error('silence');
+      const c = await store.addCap(user.id, { kind, name: name || '', duration, text, chunks, refined: '', audio: blob });
+      caps.unshift(c);
+      capPcm.set(c.id, Promise.resolve(pcm));
+      currentCap = c;
+      capTab = 'bruta';
+      setBusy(null);
+      await showCap(c.id);
+      if (prefs.refine) {
+        await refineCap(c);
+        showCap(c.id);
+      }
+    } catch (e) {
+      setBusy(null);
+      if (e.message === 'short') toast('O áudio ficou curto demais.');
+      else if (e.message === 'silence') toast('Não deu para ouvir nenhuma fala nesse áudio.');
+      else if (e.name === 'EncodingError') toast('Esse arquivo não é um áudio que o navegador consegue abrir.');
+      else toast(errorText(e), 4000);
+    }
   }
-})();
+
+  // Upload
+  const upload = $('[data-upload]');
+  $('[data-upload-btn]').addEventListener('click', () => upload.click());
+  upload.addEventListener('change', () => {
+    const f = upload.files[0];
+    upload.value = '';
+    if (f) processAudio(f, 'file', f.name);
+  });
+
+  // Recording
+  const recBox = $('[data-rec]');
+  const recTime = $('[data-rec-time]');
+  let recorder = null;
+  let recTimer = null;
+  $('[data-rec-btn]').addEventListener('click', async () => {
+    if (recorder || busy) return;
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      toast('Não deu para usar o microfone. Libere o acesso ao microfone no navegador.', 4200);
+      return;
+    }
+    const parts = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+    recorder.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      clearInterval(recTimer);
+      recBox.classList.remove('is-on');
+      const blob = new Blob(parts, { type: recorder.mimeType || 'audio/webm' });
+      recorder = null;
+      processAudio(blob, 'rec');
+    };
+    recorder.start();
+    const t0 = Date.now();
+    recTime.textContent = '0:00';
+    recTimer = setInterval(() => { recTime.textContent = fmtDur((Date.now() - t0) / 1000); }, 500);
+    recBox.classList.add('is-on');
+  });
+  $('[data-rec-stop]').addEventListener('click', () => { if (recorder) recorder.stop(); });
+
+  // ------------------------------------------------------------ Settings
+  function settingsTabs() {
+    const btns = $$('[data-set]');
+    btns.forEach((b) => b.addEventListener('click', () => {
+      btns.forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      $$('[data-set-page]').forEach((p) => { p.hidden = p.getAttribute('data-set-page') !== b.getAttribute('data-set'); });
+    }));
+  }
+  settingsTabs();
+
+  const nameInput = $('[data-set-name]');
+  nameInput.addEventListener('change', async () => {
+    const v = nameInput.value.trim();
+    if (!v) { nameInput.value = user.name; return; }
+    user.name = v;
+    await saveUser();
+    renderMe();
+    toast('Nome salvo');
+  });
+  $('[data-set-email-btn]').addEventListener('click', async () => {
+    const r = await ask({
+      title: 'Trocar email', fields: [{ label: 'Email novo', type: 'email', value: user.email, autocomplete: 'email' }],
+      validate: async ([email]) => {
+        if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('Digite um email válido.');
+        await store.changeEmail(user, email);
+      },
+    });
+    if (r) { renderMe(); toast('Email trocado'); }
+  });
+  $('[data-set-pass-btn]').addEventListener('click', async () => {
+    const hasPass = !!user.pass;
+    const fields = [];
+    if (hasPass) fields.push({ label: 'Senha atual', type: 'password', autocomplete: 'current-password' });
+    fields.push({ label: 'Senha nova', type: 'password', minlength: 8, autocomplete: 'new-password' });
+    const r = await ask({
+      title: hasPass ? 'Trocar senha' : 'Criar senha', text: 'Use pelo menos 8 caracteres.', fields,
+      validate: async (vals) => {
+        const next = vals.at(-1);
+        if (next.length < 8) throw new Error('A senha precisa ter pelo menos 8 caracteres.');
+        await store.setPassword(user, next, hasPass ? vals[0] : undefined);
+      },
+    });
+    if (r) { renderMe(); toast(hasPass ? 'Senha trocada' : 'Senha criada'); }
+  });
+  $('[data-signout]').addEventListener('click', () => {
+    store.signOut();
+    location.replace('index.html');
+  });
+  $('[data-delete-account]').addEventListener('click', async () => {
+    const r = await ask({
+      title: 'Apagar sua conta?', text: `Isso apaga a conta ${user.email}, ${gens.length} ${gens.length === 1 ? 'fala' : 'falas'} e ${caps.length} ${caps.length === 1 ? 'captura' : 'capturas'} deste navegador. Não dá para desfazer. Para confirmar, digite APAGAR.`,
+      fields: [{ label: 'Digite APAGAR', value: '' }], ok: 'Apagar tudo', danger: true,
+      validate: ([v]) => { if (v.trim().toUpperCase() !== 'APAGAR') throw new Error('Digite APAGAR para confirmar.'); },
+    });
+    if (!r) return;
+    await store.deleteAccount(user);
+    location.replace('index.html');
+  });
+
+  const themeSel = $('[data-theme-select]');
+  themeSel.value = isDark() ? 'dark' : 'light';
+  themeSel.addEventListener('change', () => setTheme(themeSel.value === 'dark'));
+
+  const voiceSel = $('[data-set-voice]');
+  for (const [code, l] of Object.entries(E.LANGUAGES)) {
+    const g = document.createElement('optgroup');
+    g.label = l.label;
+    E.VOICES.filter((v) => v.lang === code).forEach((v) => g.appendChild(new Option(`${v.name} (${v.gender.toLowerCase()})`, v.id)));
+    voiceSel.appendChild(g);
+  }
+  voiceSel.value = prefs.voice;
+  voiceSel.addEventListener('change', () => { selectVoice(E.voiceById(voiceSel.value)); toast('Voz padrão salva'); });
+
+  const refineSw = $('[data-set-refine]');
+  refineSw.checked = prefs.refine !== false;
+  refineSw.addEventListener('change', () => { prefs.refine = refineSw.checked; saveUser(); });
+
+  const preload = { voz: () => E.speak('Olá.', 'pf_dora'), texto: () => E.transcribe(new Float32Array(16000)), ajuste: () => E.refine('oi') };
+  $$('[data-preload]').forEach((b) => b.addEventListener('click', async () => {
+    b.disabled = true;
+    b.textContent = 'Baixando...';
+    try {
+      await preload[b.getAttribute('data-preload')]();
+      b.textContent = 'Pronto';
+    } catch (e) {
+      b.disabled = false;
+      b.textContent = 'Tentar de novo';
+      toast(errorText(e), 4000);
+    }
+  }));
+
+  // ------------------------------------------------------------ start
+  selectVoice(current, false);
+  voiceSel.value = current.id;
+  renderGens();
+  renderRows();
+  route();
+  showCap(currentCap && currentCap.id);
+}
