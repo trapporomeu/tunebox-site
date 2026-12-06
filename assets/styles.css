@@ -562,7 +562,7 @@ kbd {
 .all-releases:hover { text-decoration: underline; }
 
 /* Footer */
-.site-footer { padding: 64px 0 40px; border-top: 1px solid hsl(var(--border)); color: hsl(var(--muted-foreground)); font-size: 15px; }
+.site-footer { padding: 28px 0; border-top: 1px solid hsl(var(--border)); color: hsl(var(--muted-foreground)); font-size: 15px; }
 .foot-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 32px; }
 .foot-grid p { max-width: 320px; margin: 14px 0 0; }
 .foot-grid h4 { margin: 0 0 12px; color: hsl(var(--foreground)); font-size: 13px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; }
@@ -784,7 +784,7 @@ kbd {
 /* Keep content clear of the notch and rounded corners (landscape iPhone). */
 .wrap { width: min(100% - 40px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px), var(--max)); }
 .site-header { padding-top: env(safe-area-inset-top, 0px); }
-.foot2 { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+.foot2 { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
 a, button, [role="tab"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
 .recorder { min-width: 0; }
@@ -808,7 +808,8 @@ a, button, [role="tab"] { -webkit-tap-highlight-color: transparent; touch-action
 
 /* ---------- About page (same content as Settings > About in the app) ---------- */
 
-.about { display: grid; place-items: center; min-height: calc(100vh - 68px - 120px); min-height: calc(100dvh - 68px - 120px); padding: 64px 20px; }
+body:has(> .about) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.about { flex: 1; display: grid; place-items: center; padding: 48px 20px; }
 .about-box { display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 448px; text-align: center; }
 .about-box > * { animation: about-in 0.5s ease both; }
 .about-box > :nth-child(3) { animation-delay: 80ms; }
