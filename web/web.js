@@ -28,10 +28,7 @@ function toast(text, ms = 2800) {
 }
 
 // ---------------------------------------------------------------- Google sign-in
-function decodeJwt(token) {
-  const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-  return JSON.parse(decodeURIComponent(escape(atob(part))));
-}
+// Opens Google's sign-in window, then reads the account's name and email.
 let gisLoaded = null;
 function loadGoogle() {
   if (!gisLoaded) {
@@ -39,7 +36,7 @@ function loadGoogle() {
       const s = document.createElement('script');
       s.src = 'https://accounts.google.com/gsi/client';
       s.onload = resolve;
-      s.onerror = () => reject(new Error('Não deu para carregar o login do Google.'));
+      s.onerror = () => { gisLoaded = null; reject(new Error('Não deu para carregar o login do Google. Confira a internet.')); };
       document.head.appendChild(s);
     });
   }
@@ -51,14 +48,25 @@ async function googleSignIn(onUser) {
     return;
   }
   await loadGoogle();
-  window.google.accounts.id.initialize({
+  const client = window.google.accounts.oauth2.initTokenClient({
     client_id: GOOGLE_CLIENT_ID,
-    callback: async ({ credential }) => {
-      const p = decodeJwt(credential);
-      onUser(await store.signInGoogle({ email: p.email, name: p.name }));
+    scope: 'openid email profile',
+    callback: async (resp) => {
+      try {
+        if (resp.error) throw new Error(resp.error);
+        const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${resp.access_token}` } });
+        const p = await r.json();
+        if (!r.ok || !p.email) throw new Error('userinfo');
+        onUser(await store.signInGoogle({ email: p.email, name: p.name }));
+      } catch {
+        toast('Não deu para entrar com o Google. Tente de novo.');
+      }
+    },
+    error_callback: (e) => {
+      if (e && e.type === 'popup_failed_to_open') toast('O navegador bloqueou a janela do Google. Permita pop-ups para este site e tente de novo.', 4200);
     },
   });
-  window.google.accounts.id.prompt();
+  client.requestAccessToken();
 }
 
 // ================================================================ sign-in page
@@ -101,6 +109,7 @@ if ($('.w-auth')) {
   handle($('[data-signup]'), async () => {
     await store.signUp({ name: $('#up-name').value, email: $('#up-email').value, password: $('#up-pass').value });
   });
+  if (GOOGLE_CLIENT_ID) loadGoogle().catch(() => {});
   $$('[data-google]').forEach((b) => b.addEventListener('click', () => googleSignIn(go).catch((e) => toast(e.message))));
 }
 
