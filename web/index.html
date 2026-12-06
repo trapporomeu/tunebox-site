@@ -3,6 +3,7 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
+    <script>if (/\.html$/.test(location.pathname)) history.replaceState(null, "", location.pathname.replace(/(index)?\.html$/, "") + location.search + location.hash);</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Entrar · Tunebox Web</title>
     <meta name="description" content="Gere fala com vozes prontas e transcreva áudio direto no navegador." />
@@ -144,6 +145,6 @@
       </main>
     </div>
     <div class="w-toast" role="status" aria-live="polite"></div>
-    <script type="module" src="web.js?v=15"></script>
+    <script type="module" src="web.js?v=16"></script>
   </body>
 </html>

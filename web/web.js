@@ -1,4 +1,4 @@
-// Tunebox Web pages: sign-in (index.html) and the studio (app.html).
+// Tunebox Web pages: sign-in (web/) and the studio (web/app).
 // Accounts and data live in this browser (store.js); the AI runs here too (engine.js).
 import * as store from './store.js';
 import { GOOGLE_CLIENT_ID } from './config.js';
@@ -192,7 +192,7 @@ async function googleSignIn(onUser) {
 
 // ================================================================ sign-in page
 if ($('.w-auth')) {
-  store.currentUser().then((u) => { if (u) location.replace('app.html#gerar'); });
+  store.currentUser().then((u) => { if (u) location.replace('app#gerar'); });
 
   const showAuth = (name) => $$('[data-auth]').forEach((s) => { s.hidden = s.getAttribute('data-auth') !== name; });
   $$('[data-go]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); showAuth(el.getAttribute('data-go')); }));
@@ -204,7 +204,7 @@ if ($('.w-auth')) {
     btn.firstElementChild.className = `ic ${show ? 'wi-invisible' : 'wi-visible'}`;
   }));
 
-  const go = () => location.replace('app.html#gerar');
+  const go = () => location.replace('app#gerar');
   const handle = (form, action) => form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const err = $('[data-error]', form);
@@ -240,7 +240,7 @@ if ($('.a-app')) startApp();
 async function startApp() {
   const user = await store.currentUser();
   if (!user) {
-    location.replace('index.html');
+    location.replace('./');
     return;
   }
   document.body.classList.add('is-ready');
@@ -1037,7 +1037,7 @@ async function startApp() {
   });
   $('[data-signout]').addEventListener('click', () => {
     store.signOut();
-    location.replace('index.html');
+    location.replace('./');
   });
   $('[data-delete-account]').addEventListener('click', async () => {
     const r = await ask({
@@ -1047,7 +1047,7 @@ async function startApp() {
     });
     if (!r) return;
     await store.deleteAccount(user);
-    location.replace('index.html');
+    location.replace('./');
   });
 
   const themeSel = $('[data-theme-select]');
