@@ -833,3 +833,18 @@ body:has(> .about) { display: flex; flex-direction: column; min-height: 100vh; m
 .about-fine a:hover { color: hsl(var(--foreground)); }
 .foot-links [aria-current="page"] { color: hsl(var(--foreground)); }
 .nav a[aria-current="page"] { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
+
+/* Scrollbars: thin, rounded, in the theme's colors. */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  min-height: 40px; border: 3px solid transparent; border-radius: 999px;
+  background: hsl(var(--muted-foreground) / 0.3) padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: hsl(var(--muted-foreground) / 0.55); }
+::-webkit-scrollbar-thumb:active { background-color: hsl(var(--primary) / 0.7); }
+.code ::-webkit-scrollbar-thumb { background-color: rgb(255 255 255 / 0.22); }
+.code ::-webkit-scrollbar-thumb:hover { background-color: rgb(255 255 255 / 0.4); }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: hsl(var(--muted-foreground) / 0.4) transparent; }
+}
