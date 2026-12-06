@@ -43,6 +43,8 @@
   };
   var applyRelease = function (release) {
     var assets = (release && release.assets) || [];
+    var version = document.querySelector('.js-version');
+    if (version && release && release.tag) version.textContent = release.tag;
     document.querySelectorAll('[data-asset]').forEach(function (link) {
       var kind = link.getAttribute('data-asset');
       if (kind === 'auto') kind = os === 'Linux' ? 'appimage' : os === 'Windows' ? 'windows' : null;
@@ -63,11 +65,13 @@
       }
     });
   };
-  if (document.querySelector('[data-asset]') && window.fetch) {
+  if (document.querySelector('[data-asset], .js-version') && window.fetch) {
     var cached = null;
     try {
       cached = JSON.parse(sessionStorage.getItem('tunebox-release') || 'null');
     } catch (e) {}
+    // Entries saved before the version was kept have no tag: fetch again.
+    if (cached && cached.release && !cached.release.tag) cached = null;
     if (cached && Date.now() - cached.at < 10 * 60 * 1000) {
       applyRelease(cached.release);
     } else {
@@ -81,6 +85,7 @@
         })
         .then(function (release) {
           var slim = release && {
+            tag: release.tag_name,
             assets: release.assets.map(function (a) {
               return { name: a.name, browser_download_url: a.browser_download_url };
             }),

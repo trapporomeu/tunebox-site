@@ -805,3 +805,29 @@ a, button, [role="tab"] { -webkit-tap-highlight-color: transparent; touch-action
 @media (max-width: 360px) {
   .recorder .seg button .ic { display: none; }
 }
+
+/* ---------- About page (same content as Settings > About in the app) ---------- */
+
+.about { display: grid; place-items: center; min-height: calc(100vh - 68px - 120px); min-height: calc(100dvh - 68px - 120px); padding: 64px 20px; }
+.about-box { display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 448px; text-align: center; }
+.about-box > * { animation: about-in 0.5s ease both; }
+.about-box > :nth-child(3) { animation-delay: 80ms; }
+.about-box > :nth-child(4) { animation-delay: 160ms; }
+.about-box > :nth-child(5) { animation-delay: 240ms; }
+.about-box > :nth-child(6) { animation-delay: 320ms; }
+.about-box > :nth-child(7) { animation-delay: 480ms; }
+@keyframes about-in { from { opacity: 0; translate: 0 8px; } }
+@media (prefers-reduced-motion: reduce) { .about-box > * { animation: none; } }
+.about-seal { width: 116px; height: 116px; margin: -18px 0; filter: drop-shadow(0 4px 8px hsl(190 30% 10% / 0.18)); }
+.about h1 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 900; letter-spacing: -0.02em; }
+.about-version { min-height: 16px; margin: 6px 0 0; font-size: 12px; color: hsl(var(--muted-foreground) / 0.7); }
+.about-tagline { margin: 0; font-size: 15px; line-height: 24px; color: hsl(var(--muted-foreground)); }
+.about-by { margin: 0; font-size: 15px; color: hsl(var(--muted-foreground)); }
+.about-by a { color: hsl(var(--primary)); font-weight: 800; text-decoration: none; }
+.about-by a:hover { text-decoration: underline; }
+.about-out { opacity: 0.5; font-size: 13px; }
+.about-fine { padding-top: 12px; font-size: 12px; line-height: 18px; color: hsl(var(--muted-foreground) / 0.75); }
+.about-fine p { margin: 0 0 4px; }
+.about-fine a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.about-fine a:hover { color: hsl(var(--foreground)); }
+.foot-links [aria-current="page"] { color: hsl(var(--foreground)); }

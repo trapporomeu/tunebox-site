@@ -1,0 +1,97 @@
+<!doctype html>
+<!-- Credits: icons from Icons8 (https://icons8.com), Puffy Filled style. -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sobre · Tunebox</title>
+    <meta name="description" content="Sobre o Tunebox: o estúdio de voz com IA de código aberto que roda no seu computador." />
+    <meta name="theme-color" content="#1e3437" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    <link rel="canonical" href="https://trapporomeu.github.io/tunebox-site/sobre.html" />
+    <link rel="preload" href="assets/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/styles.css?v=16" />
+    <script>
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('tunebox-site-theme'); } catch (e) {}
+        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="site-header" id="topo">
+      <div class="wrap">
+        <a class="brand" href="./" aria-label="Tunebox, início">
+          <img class="logo-light" src="assets/img/tunebox-symbol.svg" alt="" width="34" height="34" />
+          <img class="logo-dark" src="assets/img/tunebox-symbol-dark-bg.svg" alt="" width="34" height="34" />
+          Tunebox
+        </a>
+        <nav class="nav" aria-label="Seções">
+          <a href="./#estudio">Estúdio</a>
+          <a href="./#ditado">Ditado</a>
+          <a href="./#agentes">Agentes</a>
+          <a href="./#modelos">Modelos</a>
+          <a href="./#duvidas">Dúvidas</a>
+          <a href="web/">Tunebox Web</a>
+        </nav>
+        <div class="header-actions">
+          <button class="icon-btn theme-toggle" type="button" aria-label="Trocar tema claro ou escuro">
+            <span class="i-moon"><span class="ic" style="-webkit-mask-image:url(assets/icons/crescent-moon.png);mask-image:url(assets/icons/crescent-moon.png)" aria-hidden="true"></span></span><span class="i-sun"><span class="ic" style="-webkit-mask-image:url(assets/icons/sun.png);mask-image:url(assets/icons/sun.png)" aria-hidden="true"></span></span>
+          </button>
+          <a class="icon-btn" href="https://github.com/trapporomeu/tunebox" aria-label="Tunebox no GitHub"><span class="ic" style="-webkit-mask-image:url(assets/icons/merge-git.png);mask-image:url(assets/icons/merge-git.png)" aria-hidden="true"></span></a>
+          <a class="btn btn-primary btn-sm" href="./#baixar" aria-label="Baixar o Tunebox"><span class="ic" style="-webkit-mask-image:url(assets/icons/download.png);mask-image:url(assets/icons/download.png)" aria-hidden="true"></span><span class="btn-label">Baixar</span></a>
+        </div>
+      </div>
+    </header>
+
+    <main id="conteudo" class="about">
+      <div class="about-box">
+        <img class="about-seal logo-light" src="assets/img/tunebox-symbol.svg" alt="Tunebox" width="116" height="116" />
+        <img class="about-seal logo-dark" src="assets/img/tunebox-symbol-dark-bg.svg" alt="Tunebox" width="116" height="116" />
+        <div>
+          <h1>Tunebox</h1>
+          <p class="about-version js-version">&nbsp;</p>
+        </div>
+        <p class="about-tagline">
+          O estúdio de síntese de voz de código aberto. Clone vozes, gere fala, aplique efeitos e crie apps com voz,
+          tudo rodando localmente na sua máquina.
+        </p>
+        <p class="about-by">Criado por <a href="https://github.com/trapporomeu">Romeu</a></p>
+        <a class="btn btn-outline btn-sm" href="https://github.com/trapporomeu/tunebox"><span class="ic" style="-webkit-mask-image:url(assets/icons/merge-git.png);mask-image:url(assets/icons/merge-git.png)" aria-hidden="true"></span>GitHub<span class="ic about-out" style="-webkit-mask-image:url(assets/icons/external-link.png);mask-image:url(assets/icons/external-link.png)" aria-hidden="true"></span></a>
+        <div class="about-fine">
+          <p>
+            Código-fonte: MIT. Os instaladores e o servidor incluem partes GPL-3.0 e são distribuídos sob a GPL-3.0.
+            <a href="https://github.com/trapporomeu/tunebox/tree/main/legal">Licenças e oferta do código-fonte</a>
+          </p>
+          <p>Ícones por <a href="https://icons8.com">Icons8</a></p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer foot2">
+      <div class="wrap">
+        <a class="brand" href="./">
+          <img class="logo-light" src="assets/img/tunebox-symbol.svg" alt="" width="34" height="34" />
+          <img class="logo-dark" src="assets/img/tunebox-symbol-dark-bg.svg" alt="" width="34" height="34" />
+          Tunebox
+        </a>
+        <nav class="foot-links" aria-label="Links">
+          <a href="https://github.com/trapporomeu/tunebox/tree/main/docs/content/docs">Documentação</a>
+          <a href="web/">Tunebox Web</a>
+          <a href="https://github.com/trapporomeu/tunebox">Código-fonte</a>
+          <a href="https://github.com/trapporomeu/tunebox/releases">Versões</a>
+          <a href="https://github.com/trapporomeu/tunebox/issues">Relatar um problema</a>
+          <a href="https://github.com/trapporomeu/tunebox/blob/main/LICENSE">Licença</a>
+          <a href="sobre.html" aria-current="page">Sobre</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="assets/site.js?v=16" defer></script>
+  </body>
+</html>
