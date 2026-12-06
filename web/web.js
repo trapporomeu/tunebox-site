@@ -6,6 +6,127 @@ import { GOOGLE_CLIENT_ID } from './config.js';
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+// ---------------------------------------------------------------- custom select menus
+// Each <select class="a-select"> stays the source of truth (value, change events);
+// a button shows its choice and opens a styled list in place of the system popup.
+const selectValue = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+const selectIndex = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex');
+let openMenu = null;
+
+function closeMenu(focusButton = false) {
+  if (!openMenu) return;
+  const { menu, btn } = openMenu;
+  openMenu = null;
+  menu.remove();
+  btn.setAttribute('aria-expanded', 'false');
+  if (focusButton) btn.focus();
+}
+
+function enhanceSelect(sel) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = `${sel.className} a-dd`;
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-expanded', 'false');
+  if (sel.getAttribute('aria-label')) btn.setAttribute('aria-label', sel.getAttribute('aria-label'));
+  const label = document.createElement('span');
+  btn.append(label);
+  const sync = () => {
+    const opt = sel.options[selectIndex.get.call(sel)];
+    label.textContent = opt ? opt.textContent : '';
+  };
+  Object.defineProperty(sel, 'value', {
+    configurable: true,
+    get() { return selectValue.get.call(this); },
+    set(v) { selectValue.set.call(this, v); sync(); },
+  });
+  Object.defineProperty(sel, 'selectedIndex', {
+    configurable: true,
+    get() { return selectIndex.get.call(this); },
+    set(v) { selectIndex.set.call(this, v); sync(); },
+  });
+  new MutationObserver(sync).observe(sel, { childList: true, subtree: true, attributes: true, characterData: true });
+  sel.addEventListener('change', sync);
+  sel.hidden = true;
+  sel.after(btn);
+  sync();
+
+  const choose = (i) => {
+    closeMenu(true);
+    if (i === selectIndex.get.call(sel)) return;
+    sel.selectedIndex = i;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  const open = () => {
+    closeMenu();
+    const menu = document.createElement('ul');
+    menu.className = 'a-menu';
+    menu.setAttribute('role', 'listbox');
+    menu.tabIndex = -1;
+    if (sel.getAttribute('aria-label')) menu.setAttribute('aria-label', sel.getAttribute('aria-label'));
+    const items = Array.from(sel.options).map((opt, i) => {
+      const li = document.createElement('li');
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', String(opt.selected));
+      li.innerHTML = '<span></span><span class="ic wi-check" aria-hidden="true"></span>';
+      li.firstChild.textContent = opt.textContent;
+      li.addEventListener('click', () => choose(i));
+      li.addEventListener('pointermove', () => setActive(i));
+      menu.append(li);
+      return li;
+    });
+    let active = Math.max(0, selectIndex.get.call(sel));
+    const setActive = (i) => {
+      active = (i + items.length) % items.length;
+      items.forEach((li, j) => li.classList.toggle('is-active', j === active));
+      items[active]?.scrollIntoView({ block: 'nearest' });
+    };
+    menu.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') setActive(active + 1);
+      else if (e.key === 'ArrowUp') setActive(active - 1);
+      else if (e.key === 'Home') setActive(0);
+      else if (e.key === 'End') setActive(items.length - 1);
+      else if (e.key === 'Enter' || e.key === ' ') choose(active);
+      else if (e.key === 'Escape') closeMenu(true);
+      else if (e.key === 'Tab') { closeMenu(); return; }
+      else return;
+      e.preventDefault();
+    });
+    document.body.append(menu);
+    // Below the button when it fits, otherwise above; never wider than the screen.
+    const r = btn.getBoundingClientRect();
+    const gap = 6;
+    const margin = 8;
+    menu.style.minWidth = `${r.width}px`;
+    const below = innerHeight - r.bottom - gap - margin;
+    const above = r.top - gap - margin;
+    const up = menu.offsetHeight > below && above > below;
+    menu.style.maxHeight = `${Math.min(320, up ? above : below)}px`;
+    menu.style.top = up ? `${r.top - gap - menu.offsetHeight}px` : `${r.bottom + gap}px`;
+    menu.style.left = `${Math.max(margin, Math.min(r.left, innerWidth - menu.offsetWidth - margin))}px`;
+    menu.classList.toggle('is-up', up);
+    openMenu = { menu, btn, sel };
+    btn.setAttribute('aria-expanded', 'true');
+    setActive(active);
+    menu.focus({ preventScroll: true });
+  };
+
+  btn.addEventListener('click', () => (openMenu && openMenu.sel === sel ? closeMenu() : open()));
+  btn.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); }
+  });
+}
+
+document.addEventListener('pointerdown', (e) => {
+  if (openMenu && !openMenu.menu.contains(e.target) && !openMenu.btn.contains(e.target)) closeMenu();
+});
+window.addEventListener('resize', () => closeMenu());
+document.addEventListener('scroll', (e) => {
+  if (openMenu && !openMenu.menu.contains(e.target)) closeMenu();
+}, true);
+$$('select.a-select').forEach(enhanceSelect);
+
 // ---------------------------------------------------------------- theme and toast
 function setTheme(dark) {
   if (dark) document.documentElement.setAttribute('data-theme', 'dark');
