@@ -784,7 +784,7 @@ kbd {
 /* Keep content clear of the notch and rounded corners (landscape iPhone). */
 .wrap { width: min(100% - 40px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px), var(--max)); }
 .site-header { padding-top: env(safe-area-inset-top, 0px); }
-.foot2 { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.foot2 { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
 a, button, [role="tab"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
 .recorder { min-width: 0; }
