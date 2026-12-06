@@ -831,3 +831,4 @@ a, button, [role="tab"] { -webkit-tap-highlight-color: transparent; touch-action
 .about-fine a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .about-fine a:hover { color: hsl(var(--foreground)); }
 .foot-links [aria-current="page"] { color: hsl(var(--foreground)); }
+.nav a[aria-current="page"] { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
